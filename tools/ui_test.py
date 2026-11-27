@@ -128,7 +128,7 @@ def main():
     only = args[args.index("--only") + 1] if "--only" in args else None  # e.g. --only a11y.js
     # smoke.js (every address signed out, as a member and as admin) runs by default, at 1280 and at 390 px;
     # a11y.js and design.js only with --only
-    for script, window in (("smoke.js", "1280,1000"), ("smoke.js", "390,844"), ("a11y.js", "1280,1000"),
+    for script, window in (("smoke.js", "1280,1000"), ("items.js", "1280,1000"), ("smoke.js", "390,844"), ("a11y.js", "1280,1000"),
                            ("design.js", "1280,1000"), ("design.js", "390,844")):
         if (only and script != only) or (not only and script != "smoke.js"):
             continue

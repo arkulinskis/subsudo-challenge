@@ -129,6 +129,8 @@ theme/assets/    ss-core.js (window.SS: portraits SS.avatar, punch timeline, rat
 - **New bout kind:** `Fights.KIND_LABELS`, `EXPIRE_DAYS`, `finish()` (ratings/points branch), `bout()` view, the card badges.
 - **Testing a round in the browser:** `SS.timeScale = 12` (fast clock), `SS.forceMotion = true` (phone mode on a
   desktop), `SS.injectMotion({t, ax, ay, az, gx, gy, gz, rot})` during the fight, `SS.tapPad(i)` for pads (training).
+- **Payments (branch `payments`):** supporter items only (kit `item`, `items_config.py`). A new paid extra: add it to
+  PRODUCTS, then `if not items.gate(code): return` on the page and `Items.owns(user, code)` on the server.
 - **Email:** not used. If added: the email service in anvil.yaml, `anvil.email.send(...)`, and the legal kit (`emails: true`).
 - **Restyle:** tokens at the top of app.css (light + dark), fonts in head_html, spinner in theme.css, `LEGAL_THEME` in
   startup.py and `theme.accent` in the legal kit json.

@@ -223,6 +223,11 @@ class Admin(AdminTemplate):
         self._filter = value
         self._feedback()
 
+    @handle("items_button", "click")
+    def items_button_click(self, **event_args):
+        from ...Dialogs.ItemSales import ItemSales
+        alert(ItemSales(), buttons=[], role="app-dialog", large=True)
+
     @handle("f_new", "click")
     def f_new_click(self, **event_args):
         self._set_filter("new")

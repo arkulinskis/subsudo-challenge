@@ -2,7 +2,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import ProfileTemplate
-from ... import auth, router, ss, state
+from ... import auth, items, router, ss, state
 
 
 class Profile(ProfileTemplate):
@@ -36,6 +36,7 @@ class Profile(ProfileTemplate):
         self.email_line.text = (me.get("email") or "") + (" · member since " + joined if joined else "")
         self.name_box.text = me.get("name") or ""
         self.admin_link.visible = bool(me.get("is_admin"))
+        self.support_link.visible = items.gate_on()   # payments: hidden until a Stripe key is set
 
     def _fill(self, f):
         self.card = f
@@ -158,6 +159,12 @@ class Profile(ProfileTemplate):
 
     def feedback_click(self, event):
         state.feedback()
+
+    def support_click(self, event):
+        code = alert("Thanks for thinking of it. Subsudo stays free for every fighter; a tip keeps the gym open.",
+                     title="Support Subsudo", buttons=[("$5", "thanks5"), ("$15", "thanks15"), ("Not now", None)])
+        if code:
+            items.offer(code)
 
     def sign_out_click(self, event):
         auth.sign_out()

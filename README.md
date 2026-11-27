@@ -91,6 +91,15 @@ record if they sign up later on the same device.
 **Points:** ranked win 25, KO/TKO win 35, draw 12, loss 5; house win 15 (+ bonus), draw 8, loss 3; invite bouts (the
 inviter) 12 / 18 / 6 / 2; bag work 1 (5 a day).
 
+## Supporter payments ($5 / $15)
+
+Nothing is locked for players. Once the App Secret `stripe_secret_key` is set, a quiet **Support Subsudo** link
+appears on Profile (a $5 or $15 thank-you through Stripe Checkout; products in `server_code/items_config.py`).
+Admin > Overview > **Item sales** lists the purchases (the $15 one is held for review, capture or cancel within 7 days).
+Off (the app exactly as before) until that secret is set. Kit: `server_code/Items.py`, `client_code/items.py`,
+`Dialogs/ItemOffer` + `ItemSales` (shared, don't edit here). Setup: `APP_MAKER/money/lifetime/STRIPE_SETUP.md`.
+Sponsored house challenges for brands are sold by hand (nothing in the app).
+
 ## Setting it up in Anvil (once)
 
 1. In the Anvil editor: **Create app → Clone from GitHub**, and paste `https://github.com/arkulinskis/subsudo-challenge`.
