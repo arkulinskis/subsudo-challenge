@@ -838,7 +838,7 @@ native_deps:
     <link rel="stylesheet" href="_/theme/app.css?v=2c92c4f709">
     <script src="_/theme/app-kit.js?v=c1b7e40873"></script>
     <script src="_/theme/ark-music.js?v=4ee0f1e082"></script>
-    <script src="_/theme/ss-core.js?v=03af9ed3dd"></script>
+    <script src="_/theme/ss-core.js?v=da05847d9c"></script>
     <script src="_/theme/ss-face.js?v=e17f2b143b"></script>
     <script src="_/theme/ss-motion.js?v=d7601734b9"></script>
     <script src="_/theme/ss-poster.js?v=96a2162e3e"></script>

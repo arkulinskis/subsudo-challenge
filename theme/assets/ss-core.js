@@ -167,11 +167,11 @@
   SS.setPref = function (k, v) { SS.prefs[k] = v; UI.store.set(k, v); if (k === 'music' && !v) SS.music(null); };
   /* Music: real tracks streamed by ArkMusic (web/pages/_arkmusic.html). Walk-out while you pick your gear,
      a gym beat during rounds (it dips while the corner voice talks), silence at "Time!". */
-  SS.MUSIC = { walkout: 'own-it', round: 'detroit' };
+  SS.MUSIC = { walkout: ['own-it', 'on-top-of-the-game', 'big-game'], round: ['detroit', 'in-rogue', 'game-on-leo', 'the-game-is-on'] };
   SS.music = function (what) {
     if (!window.ArkMusic) return;
     if (!what || !SS.prefs.music) { ArkMusic.stop(what ? 0.6 : 1.2); return; }
-    ArkMusic.play(SS.MUSIC[what], { volume: what === 'round' ? 0.38 : 0.5, fade: 1.2 });
+    ArkMusic.play(SS.MUSIC[what], { volume: what === 'round' ? 0.38 : 0.5, fade: 1.2, shuffle: true });
   };
   function ac() {
     if (!SS.prefs.sound) return null;
