@@ -1,54 +1,59 @@
-/* app.css: Subsudo's design tokens (light + dark), the design kit and the shared pieces, the back-alley gym look,
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&display=swap");
+/* app.css: Subsudo's design tokens (light + dark), the design kit and the shared pieces, the fight-night poster look,
    the engine's drawings (avatars, bout cards, poster, tale of the tape, punch log, the round recorder), each page's
    styles, and at the end the role layer that gives Anvil components (Button, Label, TextBox, notifications, dialogs,
    RepeatingPanel grids) the same look. Restyle by changing the tokens at the top (both the light and the dark blocks).
-   Direction: back-alley gym. Canvas #efe9df, ink #1c1a18, oxblood #8e1b1b, brass #b07a1f; Anton / Barlow / Barlow Condensed. */
+   Direction (restyle 2026-12-19, handbook style 18 Brutalism, palette A Black / yellow): a raw fight-night poster.
+   White paper #FFFFFF, surface #F2F2F2, ink #000000, flat yellow #FFE500, one loud red #FF3B30; 0 radius,
+   3-4 px black borders, no soft shadows, no gradients; Archivo Black headings, Arial body, Space Mono labels.
+   The brutalism layer at the end of this file holds the shape/border rules; this block holds the colours. */
 :root {
-  --c-bg: #efe9df;          /* page: gym canvas */
-  --c-surface: #fbf8f2;     /* cards, menus, inputs */
-  --c-surface-2: #e6ded0;   /* subtle fills, hovers */
-  --c-ink: #1c1a18;         /* text */
-  --c-muted: #5e564c;       /* secondary text */
-  --c-faint: #6b6257;       /* hints, placeholders (4.5:1 on every surface: WCAG AA) */
-  --c-line: #d6ccbc;        /* borders */
-  --c-brand: #8e1b1b;       /* oxblood glove leather */
-  --c-brand-ink: #fff6ea;   /* text on brand */
-  --c-brand-soft: #f1dcd6;  /* brand tints */
-  --c-brand-text: #8e1b1b;  /* brand as text and links (lighter in dark mode, where the fill stays deep) */
-  --c-accent: #b07a1f;      /* brass, title belts (fills) */
-  --c-accent-soft: #f3e4c6;
-  --c-accent-ink: #7f5410;  /* brass as text on light surfaces */
-  --c-accent-hdr: #dba84a;  /* brass on the dark gym wall */
-  --c-hdr: #1c1a18; --c-hdr-ink: #f3ece0;
-  --c-good: #2a6e38; --c-good-soft: #dcecd9;
-  --c-warn: #855400; --c-warn-soft: #f6e6c6;
-  --c-bad: #b3261e;  --c-bad-soft: #f6dcd7;
-  --c-on-status: #fff;      /* text on good/bad/warn fills */
-  --radius: 8px; --radius-sm: 5px;
-  --shadow: 0 1px 0 rgba(28, 26, 24, .06), 0 12px 26px -16px rgba(40, 24, 10, .45);
-  --shadow-lg: 0 22px 60px -10px rgba(28, 20, 12, .45);
-  --font-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
-  --font-cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --c-bg: #FFFFFF;          /* page: poster paper */
+  --c-surface: #FFFFFF;     /* cards, menus, inputs (boxed by black borders) */
+  --c-surface-2: #F2F2F2;   /* subtle fills, hovers */
+  --c-ink: #000000;         /* text */
+  --c-muted: #2E2E2E;       /* secondary text */
+  --c-faint: #555555;       /* hints, placeholders (7:1 on white) */
+  --c-line: #000000;        /* borders: structure is visible */
+  --c-brand: #FFE500;       /* flat yellow: primary fills */
+  --c-brand-ink: #000000;   /* text on yellow */
+  --c-brand-soft: #FFF7A8;  /* yellow tints */
+  --c-brand-text: #000000;  /* links are black and underlined */
+  --c-accent: #FF3B30;      /* the one loud red: belts, champions, red corner */
+  --c-accent-soft: #FFE1DE;
+  --c-accent-ink: #C4170C;  /* red as text on white (5.6:1) */
+  --c-accent-hdr: #FFE500;  /* highlight on black slabs */
+  --c-hdr: #000000; --c-hdr-ink: #FFFFFF;   /* black slabs: posters, the live round, plates */
+  --c-good: #00782D; --c-good-soft: #D9F2E1;
+  --c-warn: #8A5A00; --c-warn-soft: #FFF3C4;
+  --c-bad: #C4170C;  --c-bad-soft: #FFE1DE;
+  --c-on-status: #FFFFFF;   /* text on good/bad/warn fills */
+  --radius: 0; --radius-sm: 0;
+  --bw: 3px; --bw-lg: 4px;  /* border widths */
+  --shadow: none;
+  --shadow-lg: 8px 8px 0 #000000;
+  --font-body: Arial, Helvetica, sans-serif;
+  --font-display: "Archivo Black", "Arial Black", Arial, Helvetica, sans-serif;
+  --font-cond: "Space Mono", "Courier New", Courier, monospace;
   --maxw: 1120px;
   --header-h: 64px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --c-bg: #121110; --c-surface: #1d1b19; --c-surface-2: #282521; --c-ink: #f0e9dd; --c-muted: #b3a998; --c-faint: #9a9083;
-    --c-line: #36322c; --c-brand: #c4362b; --c-brand-ink: #fff4e8; --c-brand-soft: #3a1915; --c-brand-text: #ec6a5e;
-    --c-accent: #dba84a; --c-accent-soft: #3a2d14; --c-accent-ink: #e8bd68; --c-hdr: #0b0a09; --c-hdr-ink: #f0e9dd;
-    --c-good: #6fc27f; --c-good-soft: #17281a; --c-warn: #e5b04f; --c-warn-soft: #2f2310; --c-bad: #ff8a7a; --c-bad-soft: #3a1915; --c-on-status: #121110;
-    --shadow: 0 1px 0 rgba(255, 255, 255, .03), 0 14px 30px -18px rgba(0, 0, 0, .9); --shadow-lg: 0 22px 60px rgba(0, 0, 0, .6); color-scheme: dark;
+    --c-bg: #000000; --c-surface: #0D0D0D; --c-surface-2: #1F1F1F; --c-ink: #FFFFFF; --c-muted: #D6D6D6; --c-faint: #ADADAD;
+    --c-line: #FFFFFF; --c-brand: #FFE500; --c-brand-ink: #000000; --c-brand-soft: #3A3400; --c-brand-text: #FFE500;
+    --c-accent: #FF3B30; --c-accent-soft: #3D0B08; --c-accent-ink: #FF7A70; --c-accent-hdr: #FFE500; --c-hdr: #000000; --c-hdr-ink: #FFFFFF;
+    --c-good: #4CD97B; --c-good-soft: #0B2915; --c-warn: #FFD34D; --c-warn-soft: #2E2400; --c-bad: #FF7A70; --c-bad-soft: #3D0B08; --c-on-status: #000000;
+    --shadow: none; --shadow-lg: 8px 8px 0 #FFE500; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-    --c-bg: #121110; --c-surface: #1d1b19; --c-surface-2: #282521; --c-ink: #f0e9dd; --c-muted: #b3a998; --c-faint: #9a9083;
-    --c-line: #36322c; --c-brand: #c4362b; --c-brand-ink: #fff4e8; --c-brand-soft: #3a1915; --c-brand-text: #ec6a5e;
-    --c-accent: #dba84a; --c-accent-soft: #3a2d14; --c-accent-ink: #e8bd68; --c-hdr: #0b0a09; --c-hdr-ink: #f0e9dd;
-    --c-good: #6fc27f; --c-good-soft: #17281a; --c-warn: #e5b04f; --c-warn-soft: #2f2310; --c-bad: #ff8a7a; --c-bad-soft: #3a1915; --c-on-status: #121110;
-    --shadow: 0 1px 0 rgba(255, 255, 255, .03), 0 14px 30px -18px rgba(0, 0, 0, .9); --shadow-lg: 0 22px 60px rgba(0, 0, 0, .6); color-scheme: dark;
+    --c-bg: #000000; --c-surface: #0D0D0D; --c-surface-2: #1F1F1F; --c-ink: #FFFFFF; --c-muted: #D6D6D6; --c-faint: #ADADAD;
+    --c-line: #FFFFFF; --c-brand: #FFE500; --c-brand-ink: #000000; --c-brand-soft: #3A3400; --c-brand-text: #FFE500;
+    --c-accent: #FF3B30; --c-accent-soft: #3D0B08; --c-accent-ink: #FF7A70; --c-accent-hdr: #FFE500; --c-hdr: #000000; --c-hdr-ink: #FFFFFF;
+    --c-good: #4CD97B; --c-good-soft: #0B2915; --c-warn: #FFD34D; --c-warn-soft: #2E2400; --c-bad: #FF7A70; --c-bad-soft: #3D0B08; --c-on-status: #000000;
+    --shadow: none; --shadow-lg: 8px 8px 0 #FFE500; color-scheme: dark;
 }
 
 /* Design kit: motion tokens, browser surfaces, wrapping, press feedback, reduced motion (APP_MAKER/design/kit.css). */
@@ -1257,3 +1262,248 @@ anvil-dropzone { display: contents; }
 .anvil-notification, [data-notify="container"] { transition-property: opacity, transform !important; }
 .au-card a { display: inline-block; padding: 3px 0; }  /* 24px+ touch height */
 .anvil-notification .anvil-close, [data-notify="dismiss"] { min-width: 24px; min-height: 24px; }
+
+/* =====================================================================================================
+   Brutalism layer (restyle 2026-12-19, handbook style 18, palette A Black / yellow).
+   Last in the file on purpose: it turns the older gym look above into the fight-night poster everywhere.
+   Rules: 0 radius, 3-4 px black borders (white in dark mode), no soft shadows, no gradients, no textures,
+   Archivo Black headings, Arial body, Space Mono labels, invert-to-black hovers, red focus outline.
+   Kept quiet on purpose ("less busy"): one loud fill per block, plain rules instead of tape and stitching.
+   ===================================================================================================== */
+:where(.ui) *, .anvil-modal-content, .anvil-notification, [data-notify="container"].anvil-alert, .ui-toast, .ui-menu { border-radius: 0 !important; }
+html, body, html.ui-dark, html.ui-dark body { background-image: none !important; }
+::selection { background: #FFE500; color: #000; }
+:focus-visible, .ui :focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; }
+.ui a { color: var(--c-brand-text); text-decoration-thickness: 2px; }
+.ui h1, .ui h2, .ui h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: -.015em; line-height: 1.04; text-transform: uppercase; }
+.ui h4 { font-family: var(--font-cond); font-weight: 700; letter-spacing: .02em; }
+.ui-page-head h1 { font-size: clamp(1.9rem, 4.2vw, 2.8rem); }
+.ui-page-head { padding-bottom: 14px; border-bottom: var(--bw-lg) solid var(--c-line); }
+
+/* buttons: boxed, mono caps, flip to black on hover, 2 px press */
+:is(.ui-btn, .anvil-role-btn > button, a.anvil-role-btn) { font: 700 .9rem/1.1 var(--font-cond); letter-spacing: .03em; text-transform: uppercase;
+  border: var(--bw) solid var(--c-line); background: var(--c-surface); color: var(--c-ink); box-shadow: none; }
+:is(.ui-btn, .anvil-role-btn > button, a.anvil-role-btn):hover:not(:disabled) { background: var(--c-ink); color: var(--c-bg); border-color: var(--c-ink); opacity: 1; transform: none; box-shadow: none; }
+:is(.ui-btn.primary, .anvil-role-btn.anvil-role-btn-primary > button, a.anvil-role-btn.anvil-role-btn-primary) { background: var(--c-brand); color: #000; border-color: var(--c-line); box-shadow: none; }
+:is(.ui-btn.primary, .anvil-role-btn.anvil-role-btn-primary > button, a.anvil-role-btn.anvil-role-btn-primary):hover:not(:disabled) { background: #000; color: #FFE500; border-color: #000; box-shadow: none; transform: none; }
+html.ui-dark :is(.ui-btn.primary, .anvil-role-btn.anvil-role-btn-primary > button) { box-shadow: none; }
+html.ui-dark :is(.ui-btn.primary, .anvil-role-btn.anvil-role-btn-primary > button, a.anvil-role-btn.anvil-role-btn-primary):hover:not(:disabled) { background: #FFFFFF; color: #000; border-color: #FFFFFF; }
+:is(.ui-btn, .anvil-role-btn > button, a.anvil-role-btn):active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+:is(.ui-btn.ghost, .anvil-role-btn.anvil-role-btn-ghost > button, a.anvil-role-btn.anvil-role-btn-ghost) { background: transparent; border-color: transparent; color: var(--c-ink);
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+:is(.ui-btn.ghost, .anvil-role-btn.anvil-role-btn-ghost > button, a.anvil-role-btn.anvil-role-btn-ghost):hover:not(:disabled) { background: var(--c-surface-2); color: var(--c-ink); border-color: var(--c-line); }
+:is(.ui-btn.danger, .anvil-role-btn.anvil-role-btn-danger > button, a.anvil-role-btn.anvil-role-btn-danger) { color: var(--c-bad); border-color: var(--c-bad); }
+:is(.ui-btn.danger, .anvil-role-btn.anvil-role-btn-danger > button):hover:not(:disabled) { background: var(--c-bad); color: var(--c-on-status); border-color: var(--c-bad); }
+:is(.ui-btn.danger.solid, .anvil-role-btn.anvil-role-btn-danger.anvil-role-btn-solid > button) { background: var(--c-bad); color: var(--c-on-status); border-color: var(--c-bad); }
+:is(.ui-btn.primary.is-busy, .anvil-role-btn.anvil-role-btn-primary.anvil-role-btn-is-busy > button)::after { border-color: #000 transparent #000 transparent; }
+
+/* cards, inputs, small pieces */
+.ui-card { border: var(--bw) solid var(--c-line); box-shadow: none; }
+.ui input[type=text], .ui input[type=email], .ui input[type=password], .ui input[type=search], .ui input[type=number], .ui input[type=url],
+.ui input[type=tel], .ui input[type=date], .ui input[type=time], .ui input[type=datetime-local], .ui select, .ui textarea { border: var(--bw) solid var(--c-line); background: var(--c-surface); }
+.ui input:not([type=checkbox]):not([type=radio]):focus, .ui select:focus, .ui textarea:focus { border-color: var(--c-ink); box-shadow: 0 0 0 3px var(--c-brand); }
+.ui-field > span { font: 700 .8rem/1.2 var(--font-cond); letter-spacing: .03em; }
+.ui-error { border: var(--bw) solid var(--c-bad); background: var(--c-bad-soft); color: var(--c-bad); }
+.ui-note { border: var(--bw) solid var(--c-line); background: var(--c-brand-soft); }
+.ui-choice span { border: var(--bw) solid var(--c-line); }
+.ui-choice input:checked + span { background: var(--c-brand); color: #000; border-color: var(--c-line); }
+.ui-badge, .ui .anvil-role-badge, .anvil-role-badge { font: 700 .72rem/1.2 var(--font-cond); letter-spacing: .03em; border: 2px solid currentColor; }
+.ui .anvil-role-badge.anvil-role-badge-brass, .ui-badge.brass { background: var(--c-brand); color: #000; border-color: #000; }
+.ui .anvil-role-badge.anvil-role-badge-new { background: var(--c-accent); color: #000; border-color: #000; }
+.ui-badge.brand, .anvil-role-badge.anvil-role-badge-brand { background: var(--c-brand); color: #000; border-color: #000; }
+.gy-nudge { border: var(--bw) solid var(--c-line); background: var(--c-surface-2); }
+.gy-nudge > .ic { color: var(--c-ink); }
+.ui-seg, .anvil-role-seg { border: var(--bw) solid var(--c-line); background: var(--c-surface); padding: 0; gap: 0; }
+.ui-seg button, .anvil-role-seg > button { font: 700 .8rem/1 var(--font-cond); letter-spacing: .03em; color: var(--c-ink); }
+.ui-seg button.on, .anvil-role-seg.anvil-role-on > button { background: var(--c-brand); color: #000; }
+.ui-tabs a, .ui-tabs button { font: 700 .85rem/1 var(--font-cond); letter-spacing: .03em; }
+.ui-tabs .on { border-bottom: var(--bw-lg) solid var(--c-ink); }
+.ui-stat span { font: 700 .75rem/1.2 var(--font-cond); letter-spacing: .03em; }
+.ui-empty { border: var(--bw) solid var(--c-line); background: var(--c-surface-2); }
+.ui-skel { background: var(--c-surface-2); animation: none; }
+.ad-chip { border: 2px solid var(--c-line); }
+.anvil-role-cc { font: 700 .72rem/1 var(--font-cond); letter-spacing: .03em; }
+
+/* header: white paper, a 4 px rule, yellow for where you are */
+.ui-header { background: var(--c-bg); border-bottom: var(--bw-lg) solid var(--c-line); box-shadow: none; }
+.ui-header .ui-brand { color: var(--c-ink) !important; font: 400 1.3rem/1 var(--font-display); letter-spacing: -.01em; }
+.ui-header .ui-nav a { color: var(--c-ink); font: 700 .82rem/1 var(--font-cond); letter-spacing: .03em; border: var(--bw) solid transparent; box-shadow: none; }
+.ui-header .ui-nav a:hover { background: var(--c-surface-2); color: var(--c-ink); border-color: var(--c-line); }
+.ui-header .ui-nav a.on { background: var(--c-brand); color: #000; border-color: var(--c-line); box-shadow: none; }
+.ui-header .ui-btn.ghost { color: var(--c-ink); border-color: var(--c-line); text-decoration: none; }
+.ui-header .ui-btn.ghost:hover { background: var(--c-ink); color: var(--c-bg); }
+.ui-header .ui-btn.primary { box-shadow: none; }
+.anvil-role-avatar > button, .ui-avatar-btn { background: var(--c-brand); color: #000; border: var(--bw) solid var(--c-line) !important; box-shadow: none;
+  font: 400 .95rem/1 var(--font-display); }
+.ui-menu { border: var(--bw) solid var(--c-line); box-shadow: var(--shadow-lg); }
+.ui-menu-head { border-bottom: var(--bw) solid var(--c-line); }
+.ui-menu > a:hover, .ui-menu > button:hover { background: var(--c-brand); color: #000; }
+.ss-dot { background: var(--c-accent); color: #000; box-shadow: 0 0 0 2px var(--c-bg); font-family: var(--font-cond); }
+.ss-dot .anvil-label { color: #000; }
+
+/* footer: one flat yellow slab, black type, underlined links (both themes) */
+.ui-footer { background: #FFE500; color: #000; border-top: var(--bw-lg) solid var(--c-line); }
+.ui-footer .ui-brand { color: #000 !important; font: 400 1.25rem/1 var(--font-display); letter-spacing: 0; }
+.ui-footer .muted, .ui-footer .anvil-role-fine-print, .ui-footer p { color: #000; opacity: 1; }
+.ui-footer a { color: #000; text-decoration: underline; text-decoration-thickness: 2px; }
+.ui-footer-links a, .ui-footer-links button { color: #000; font: 700 .8rem/1.4 var(--font-cond); letter-spacing: .03em; text-decoration: underline; text-decoration-thickness: 2px; }
+.ui-footer-links a:hover, .ui-footer-links button:hover { background: #000; color: #FFE500; }
+.ui-footer :focus-visible { outline-color: #000; }
+@media (max-width: 720px) {
+  .ui-shell.signed-in .ui-tabbar { background: var(--c-bg); border-top: var(--bw-lg) solid var(--c-line); }
+  .ui-tabbar a { color: var(--c-ink); font: 700 .68rem/1 var(--font-cond); letter-spacing: 0; }
+  .ui-tabbar a.on { color: #000; background: var(--c-brand); }
+  .ui-header .ui-brand span { font-size: 1.1rem; }
+  .ui-header-in { padding: 0 12px; gap: 10px; }
+  .ui-header-right .ui-row { gap: 6px; flex-wrap: nowrap; }
+  .ui-header-right :is(.ui-btn, .anvil-role-btn > button, a.anvil-role-btn) { padding: 8px 9px; font-size: .72rem; letter-spacing: 0; min-height: 44px; }
+}
+
+/* toasts, notifications, dialogs */
+.ui-toast, .anvil-notification, [data-notify="container"].anvil-alert { border: var(--bw) solid var(--c-line); box-shadow: 6px 6px 0 var(--c-brand); }
+.ui-modal, .anvil-modal-content { border: var(--bw-lg) solid var(--c-line); border-top-width: var(--bw-lg); box-shadow: var(--shadow-lg); }
+.anvil-modal-title { font: 400 1.45rem/1.1 var(--font-display); text-transform: uppercase; }
+.ui-modal-wrap { background: rgba(0, 0, 0, .6); }
+
+/* section titles: a plain black rule instead of the athletic tape */
+.ss-h::after, .lk-h::after { height: var(--bw-lg); background: var(--c-ink); }
+
+/* fighters */
+.ss-av { border: 2px solid var(--c-line); }
+.ss-av b { background: #000; color: #FFE500; font-family: var(--font-display); }
+.ss-av.house { background: var(--c-brand-soft); border-color: var(--c-line); }
+.ss-av.face { background: #1F1F1F; border-color: var(--c-line); }
+.ss-sub, .anvil-role-ss-sub { font: 700 .72rem/1.3 var(--font-cond); letter-spacing: .02em; }
+.anvil-role-tier { font: 700 .68rem/1 var(--font-cond); letter-spacing: .03em; border: 2px solid var(--c-line); background: var(--c-surface); color: var(--c-ink); }
+.anvil-role-tier.anvil-role-tier-champion { background: var(--c-accent); color: #000; }
+.anvil-role-tier.anvil-role-tier-contender { background: var(--c-brand); color: #000; }
+.anvil-role-tier.anvil-role-tier-club-fighter { background: var(--c-ink); color: var(--c-bg); }
+.ss-belt, .anvil-role-belt { background: #FFE500; color: #000; border: 2px solid #000; font: 700 .68rem/1 var(--font-cond); letter-spacing: .03em; }
+.ss-belt::before, .anvil-role-belt::before { background: #FF3B30; box-shadow: none; border: 1.5px solid #000; }
+.ss-hurt { background: var(--c-accent-soft); color: var(--c-accent-ink); border: 2px solid currentColor; font-family: var(--font-cond); letter-spacing: .02em; }
+.ss-hurt.heal { background: var(--c-good-soft); color: var(--c-good); }
+
+/* bout cards: boxed, the VS a black square */
+.ss-bout { border: var(--bw) solid var(--c-line); box-shadow: none; }
+.ss-bout.house { background: var(--c-brand-soft); border-color: var(--c-line); }
+.ss-bout.unread { border-color: var(--c-line); box-shadow: inset 8px 0 0 var(--c-accent); padding-left: 24px; }
+.ss-vs { background: #000; color: #FFE500; box-shadow: none; border: 2px solid var(--c-line); }
+.ss-bout-foot { border-top: 2px solid var(--c-line); }
+.anvil-role-ss-out { font-family: var(--font-cond); letter-spacing: .03em; }
+.anvil-role-ss-out.anvil-role-out-draw { border: 2px solid var(--c-line); }
+
+/* the big poster and the live round: black slabs */
+.ss-poster { background: #000; color: #FFF; border: var(--bw-lg) solid var(--c-line); }
+.ss-poster .ss-ring { color: #FFF !important; }
+.ss-poster a.ss-ring[href]:hover { color: #FFE500 !important; }
+.ss-poster .anvil-role-ss-sub, .ss-poster .anvil-role-delta { color: #D6D6D6; }
+.ss-poster .ss-vs { background: #FFE500; color: #000; box-shadow: none; border: 3px solid #FFE500; }
+.anvil-role-stamp { border-width: 5px; }
+.ss-card-row { border-bottom: 2px solid var(--c-line); }
+.ss-card-head { font-family: var(--font-cond); letter-spacing: .02em; }
+.ss-vsbar .lbl, .ss-tl .legend { font-family: var(--font-cond); letter-spacing: .02em; }
+.ss-vsbar .bar { border: 2px solid var(--c-line); background: var(--c-surface); height: 14px; }
+.ss-vsbar .bar i { background: var(--c-accent); }
+.ss-vsbar .bar.b i { background: var(--c-ink); }
+
+/* the round recorder */
+.rc-gear button { border: var(--bw) solid var(--c-line); box-shadow: none; }
+.rc-gear button:hover { background: var(--c-surface-2); border-color: var(--c-line); }
+.rc-gear button.on { background: var(--c-brand-soft); border-color: var(--c-line); box-shadow: inset 0 0 0 3px var(--c-line); }
+.rc-gear .rc-ic { background: #000; color: #FFE500; }
+.rc-gear em, .rc-gear button.on::after { font-family: var(--font-cond); letter-spacing: .02em; }
+.rc-gear button.on::after { background: #000; color: #FFE500; }
+.rc-brief, html.ui-dark .rc-brief { background: #000; color: #FFF; border: var(--bw) solid var(--c-line); }
+.rc-brief h3, html.ui-dark .rc-brief h3 { color: #FFE500 !important; }
+.rc-live { background: #000; color: #FFF; border: var(--bw-lg) solid var(--c-line); }
+.rc-phase, .rc-count b { color: #FFE500; }
+.rc-hands div { background: transparent; border: 2px solid rgba(255, 255, 255, .5); }
+.rc-msg { color: #FFE500; }
+.rc-live .ui-btn.ghost { color: #FFF; }
+.rc-live .ui-btn:not(.primary):not(.ghost) { background: #000; color: #FFF; border-color: #FFF; }
+.rc-count { background: rgba(0, 0, 0, .88); }
+.rc-cam { border: 2px solid #FFF; }
+.rc-cam .tag { background: #000; color: #FFE500; font-family: var(--font-cond); }
+.rc-pads button { background: #FF3B30; color: #000; border: 3px solid #FFF; }
+.rc-pads button.blk { background: #FFE500; color: #000; }
+.rc-pads button:active, .rc-pads button.hit { background: #FFF; color: #000; }
+.rc-big .n span, .rc-hands span, .rc-pads small { font-family: var(--font-cond); letter-spacing: .04em; }
+.rc-grid div { background: var(--c-surface); border: var(--bw) solid var(--c-line); }
+.rc-grid span { font-family: var(--font-cond); letter-spacing: .02em; }
+@keyframes rc-flash { from { box-shadow: inset 0 0 0 400px rgba(255, 59, 48, .6); } }
+@keyframes rc-flash-b { from { box-shadow: inset 0 0 0 400px rgba(255, 229, 0, .45); } }
+
+/* boards */
+.rk-row { border: var(--bw) solid var(--c-line); transition: background var(--dur-fast) ease; }
+.rk-row:hover { border-color: var(--c-line); background: var(--c-surface-2); }
+.rk-row.me { border: var(--bw-lg) solid var(--c-line); background: var(--c-brand); color: #000 !important; }
+.rk-row.me :is(.anvil-role-ring, .anvil-role-pos, .anvil-role-rec, .anvil-role-v-unit, .ss-sub) { color: #000 !important; }
+.rk-row .anvil-role-pos { color: var(--c-ink); }
+.rk-row .anvil-role-rec, .rk-row .anvil-role-v-unit { font-family: var(--font-cond); letter-spacing: .02em; }
+.rk-pod { border: var(--bw) solid var(--c-line); box-shadow: none; }
+.rk-pod.p1 { background: var(--c-brand-soft); border-width: var(--bw-lg); border-color: var(--c-line); }
+.rk-pod .anvil-role-pl { background: var(--c-surface-2); color: var(--c-ink); border: 3px solid var(--c-line); }
+.rk-pod.p1 .anvil-role-pl { background: #FFE500; color: #000; }
+.rk-pod.p3 .anvil-role-pl { background: #FF3B30; color: #000; }
+.rk-pod .anvil-role-v-num { color: var(--c-ink); }
+
+/* home: the gym card is a black slab, the four ways are flat poster blocks */
+.gy-card { background: #000; color: #FFF; border: var(--bw-lg) solid var(--c-line); box-shadow: none; }
+.gy-card .anvil-role-gy-ring { color: #FFF; }
+.gy-card .ss-sub, .gy-nums span, .gy-rank span, .gy-rank .anvil-role-gy-rank-name { color: #D6D6D6; font-family: var(--font-cond); letter-spacing: .02em; }
+.gy-card .anvil-role-cc, .lk-plate .anvil-role-cc, .pf-prev .anvil-role-cc { background: #FFE500; color: #000; }
+.gy-nums .rate .anvil-role-num, .gy-rank .anvil-role-num { color: #FFE500; }
+.gy-face:hover .ss-av, .gy-face:focus-visible .ss-av { outline: 3px solid #FFE500; }
+.ui .gy-way { color: var(--fg, #000); background: var(--bg, #FFE500); border: var(--bw) solid var(--c-line); box-shadow: none; padding: 18px 16px 16px; min-height: 140px; }
+.gy-way::before, .gy-way::after { display: none; }
+.gy-way .ic { top: 16px; }
+.gy-way b { margin-top: 0; padding-right: 34px; font-size: 1.15rem; }
+.gy-way span { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .ui .gy-way:hover { transform: none; outline: var(--bw) solid var(--c-line); outline-offset: 3px; } }
+.gy-way:focus-visible { outline: 3px solid var(--c-accent); }
+.gy-row:hover { background: var(--c-surface-2); }
+.bt-quote { border-left: var(--bw-lg) solid var(--c-line); }
+
+/* mail, fighter, locker, profile */
+.ml-ic { border: 2px solid var(--c-line); }
+.ml-ic.house { background: var(--c-brand); color: #000; }
+.ml-ic.result { background: #000; color: #FFE500; }
+.fp-badge .md { border: 3px solid var(--c-line); }
+.fp-badge.got .md { background: #FFE500; color: #000; border: 3px solid var(--c-line); }
+.lk-mirror { background: #F2F2F2; border: var(--bw-lg) solid var(--c-line); box-shadow: none; }
+html.ui-dark .lk-mirror { background: #1F1F1F; }
+.lk-mirror::before { display: none; }
+.lk-mirror .ss-av { border: 2px solid var(--c-line); }
+.lk-plate { background: #000; color: #FFF; border: var(--bw) solid var(--c-line); }
+.lk-plate-sub, .pf-prev-sub { color: #D6D6D6; font-family: var(--font-cond); letter-spacing: .02em; }
+.lk-arrow { background: #000; color: #FFE500; border: var(--bw) solid var(--c-line); }
+.lk-arrow:hover { background: #FFE500; border-color: var(--c-line); color: #000; }
+.lk-row .sw { border: 2px solid var(--c-line); }
+@media (max-width: 720px) { .lk-mirror { box-shadow: none; } }
+.pf-prev { background: #000; color: #FFF; border: var(--bw-lg) solid var(--c-line); }
+
+/* watch section */
+.ytf .ytf-frame { border: var(--bw-lg) solid var(--c-line); box-shadow: none; }
+.ytf .ytf-len { background: #FFE500; color: #000; font-family: var(--font-cond); }
+.ytf .ytf-cover:focus-visible { outline: 3px solid var(--c-accent); }
+
+/* try-out, ref report, share */
+.ty-hero h1 em { color: #000; background: #FFE500; padding: 0 .1em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.ss-ref { border: var(--bw) solid var(--c-line); background: var(--c-surface); }
+.ss-ref-h, .ui .anvil-role-ss-ref-who, .ty-chip-name { font-family: var(--font-cond); letter-spacing: .02em; }
+.ss-ref-row { border-top: 2px solid var(--c-line); }
+.ui .anvil-role-ss-ref-call { border: 2px solid var(--c-bad); }
+.ss-share-pic { border: var(--bw) solid var(--c-line); box-shadow: none; background: #000; }
+.ss-share-wait { color: #D6D6D6; font-family: var(--font-cond); letter-spacing: .02em; }
+.bt-try { border: var(--bw) solid var(--c-line); background: var(--c-accent-soft); }
+.fg-tryout { border: var(--bw) solid var(--c-line); background: var(--c-brand-soft); }
+.ui .anvil-role-ty-waiting { border: 2px solid var(--c-line); }
+.ty-chip { border: var(--bw) solid var(--c-line); }
+.ty-chip.ty-beat { border-color: var(--c-line); background: var(--c-brand); color: #000; }
+.ty-chip.ty-beat .ic { color: #000; }
+.ty-chip.ty-beat .ty-chip-score { color: #000; }
+.ty-again { border-top: var(--bw) solid var(--c-line); }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.ui-btn, .anvil-role-btn > button, a.anvil-role-btn):active:not(:disabled) { transform: none; }
+}

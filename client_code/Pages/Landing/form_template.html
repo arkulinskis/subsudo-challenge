@@ -1,29 +1,175 @@
 <anvil-form layout="Subsudo.Layouts.Shell">
   <anvil-block slot="content">
-    <div class="lp">
+    <div class="lp lpc-root">
+      <style>
+/* Landing, restyle 2026-12-19: handbook style 18 Brutalism (palette A Black / yellow), the fight-night poster.
+   The header, footer, buttons and tokens come from the app-wide brutalism layer in theme/assets/app.css; this block
+   only composes the landing. Kept quiet on request ("less busy"): no billing strip, no undercard, no kicker labels,
+   one loud fill per section. Follows the app's light and dark themes through the --c-* tokens. */
+.lpc-root { --lpc-b: var(--bw-lg) solid var(--c-line); --lpc-b3: var(--bw) solid var(--c-line); background: var(--c-bg); color: var(--c-ink); }
+.lpc-root h1, .lpc-root h2, .lpc-root h3 { font-family: var(--font-display); font-weight: 400; color: var(--c-ink); text-transform: uppercase; letter-spacing: -.02em; }
+
+/* hero: headline, then one boxed row: the pitch | the fight card */
+.lpc-root .lp-hero { background: var(--c-bg); color: var(--c-ink); border-bottom: 0; text-align: left; padding: 0; overflow: hidden; }
+.lpc-root .lp-hero::before { display: none; }
+.lpc-root .lp-hero .ui-wrap { max-width: 1180px; padding: 0 24px; }
+.lpc-root .lp-hero h1 { font-size: clamp(2.7rem, 7.6vw, 6.6rem); line-height: 1.02; letter-spacing: -.035em; margin: 56px 0 36px; color: var(--c-ink); max-width: none; }
+.lpc-root .lp-hero h1 em { font-style: normal; display: inline; color: #000; background: #FFE500; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 .08em; }
+.lpc-root .lpc-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: var(--lpc-b); }
+.lpc-root .lpc-hero-copy { padding: 32px 32px 30px; border-right: var(--lpc-b); min-width: 0; }
+.lpc-root .lp-lead { color: var(--c-ink); font: 400 1.15rem/1.55 var(--font-body); margin: 0 0 26px; max-width: 34em; }
+.lpc-root .lp-cta, .lpc-root .lp-cta .ui-row { justify-content: flex-start; gap: 12px; }
+.lpc-root .lp-cta .ui-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: 100%; }
+.lpc-root .lp-cta .ui-row > a:first-child { grid-column: 1 / -1; }
+.lpc-root .lp-cta .ui-btn { min-width: 0; white-space: normal; text-align: center; }
+.lpc-root .lp-hero .ui-btn:not(.primary) { background: var(--c-surface); color: var(--c-ink); border-color: var(--c-line); }
+.lpc-root .lp-hero .ui-btn:not(.primary):hover { background: var(--c-ink); color: var(--c-bg); }
+.lpc-root .lp-hero .ui-btn.ghost { border-color: transparent; background: transparent; }
+.lpc-root .lp-hero .ui-btn.primary { font-size: 1.05rem; min-height: 60px; }
+.lpc-root .lp-proof { margin: 24px 0 0; display: grid; gap: 8px; justify-content: start; color: var(--c-ink); font: 700 .8rem/1.3 var(--font-cond); text-transform: uppercase; letter-spacing: .02em; }
+.lpc-root .lp-proof span { gap: 10px; }
+.lpc-root .lp-proof .ic { color: var(--c-ink); }
+/* the fight card: red | yellow VS | black, nothing else */
+.lpc-root .lpc-hero-side { display: grid; min-width: 0; }
+.lpc-root .lp-card { margin: 0; max-width: none; grid-template-columns: minmax(0, 1fr) 92px minmax(0, 1fr); align-items: stretch; gap: 0; height: 100%; }
+.lpc-root .lp-corner { border: 0; border-radius: 0; box-shadow: none; padding: 26px 20px; background: #FF3B30; color: #000; display: flex; flex-direction: column; }
+.lpc-root .lp-corner.blue { background: #000; color: #FFF; text-align: right; align-items: flex-end; }
+.lpc-root .lp-corner .glove { display: none; }
+.lpc-root .lp-corner .tag { font: 700 .72rem/1 var(--font-cond); letter-spacing: .04em; opacity: 1; border: 2px solid currentColor; display: inline-block; padding: 4px 6px 3px; align-self: flex-start; }
+.lpc-root .lp-corner.blue .tag { align-self: flex-end; }
+.lpc-root .lp-corner .nm { font: 400 clamp(1.2rem, 2.2vw, 1.7rem)/1 var(--font-display); letter-spacing: -.02em; margin: 18px 0 6px; }
+.lpc-root .lp-corner .pl { font: 700 .75rem/1 var(--font-cond); letter-spacing: .02em; color: inherit; }
+.lpc-root .lp-corner .cnt { font: 400 clamp(3.8rem, 7.4vw, 6rem)/.9 var(--font-display); margin-top: auto; padding-top: 28px; color: inherit; font-variant-numeric: tabular-nums; }
+.lpc-root .lp-corner.blue .cnt { color: #FFE500; }
+.lpc-root .lp-corner .cl { font: 700 .7rem/1 var(--font-cond); letter-spacing: .02em; opacity: 1; margin-top: 6px; }
+.lpc-root .lp-mid { background: #FFE500; border-left: var(--lpc-b); border-right: var(--lpc-b); border-color: #000; padding: 14px 6px; display: grid; align-content: center; justify-items: center; gap: 14px; }
+.lpc-root .lp-vs { width: auto; height: auto; border: 0; border-radius: 0; box-shadow: none; background: none; color: #000; font: 400 2.6rem/1 var(--font-display); letter-spacing: -.04em; }
+.lpc-root .lp-clock { background: #000; color: #FFF; font: 700 .7rem/1.2 var(--font-cond); padding: 5px 4px 4px; white-space: normal; text-align: center; }
+.lpc-root .lp-clock b { color: #FFE500; font-weight: 700; }
+.lpc-root .lp-bell { color: #000; font: 700 .68rem/1.15 var(--font-cond); letter-spacing: 0; white-space: normal; text-align: center; }
+/* ticker: a yellow tape across the poster */
+.lpc-root .lp-ticker { margin-top: 40px; background: #FFE500; color: #000; border-top: 4px solid #000; border-bottom: 4px solid #000; }
+.lpc-root .lp-ticker .lbl { background: #000; color: #FFE500; font: 400 1rem/1 var(--font-display); letter-spacing: .02em; padding: 0 16px; }
+.lpc-root .lp-ticker .run { font: 700 .92rem/1 var(--font-cond); letter-spacing: 0; padding: 13px 0 12px; }
+.lpc-root .lp-ticker .run .anvil-role-contents > div { flex-wrap: nowrap; }
+.lpc-root .lp-ticker .tk { white-space: nowrap; flex-wrap: nowrap; }
+.lpc-root .lp-ticker .tk > *, .lpc-root .lp-ticker .anvil-label, .lpc-root .lp-ticker .anvil-label * { white-space: nowrap !important; display: inline !important; }
+.lpc-root .lp-ticker .anvil-role-tk-k { color: #000; font-weight: 700; }
+.lpc-root .lp-ticker .anvil-role-tk-v { color: #000; }
+
+/* sections: plenty of paper between them, headings flush left */
+.lpc-root .lp-section { padding: 88px 0; }
+.lpc-root .lp-section.lp-tight { padding-top: 0; }
+.lpc-root .lp-section .ui-wrap { max-width: 1180px; padding: 0 24px; }
+.lpc-root .lp-head { text-align: left; max-width: none; margin: 0 0 32px; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px 40px; align-items: end; }
+.lpc-root .lp-head h2 { font-size: clamp(2rem, 4.8vw, 3.8rem); line-height: .95; margin: 0; }
+.lpc-root .lp-head p { color: var(--c-ink); font: 400 1.05rem/1.5 var(--font-body); margin: 0; }
+/* video */
+.lpc-root .ytf .ytf-in { max-width: none; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 40px; align-items: center; }
+.lpc-root .ytf .ytf-copy h2 { font-size: clamp(2rem, 4.2vw, 3.2rem); line-height: .95; margin: 0 0 16px; }
+.lpc-root .ytf .ytf-copy p { color: var(--c-ink); }
+.lpc-root .ytf .ytf-link { color: var(--c-ink); font: 700 .88rem/1 var(--font-cond); text-transform: uppercase; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.lpc-root .ytf .ytf-note { color: var(--c-muted); font: .75rem/1.4 var(--font-cond); margin: 10px 0 0; }
+/* how it works: one boxed row of three, the middle one yellow */
+.lpc-root .lp-steps { gap: 0; border: var(--lpc-b); }
+.lpc-root .lp-step.ui-card, .lpc-root .lp-step { background: var(--c-surface); border: 0; box-shadow: none; padding: 96px 26px 28px; }
+.lpc-root .lp-step + .lp-step { border-left: var(--lpc-b); }
+.lpc-root .lp-step:nth-child(2) { background: #FFE500; }
+.lpc-root .lp-step:nth-child(2) :is(h3, .muted) { color: #000; }
+.lpc-root .lp-step::before { top: 0; left: 0; padding: 12px 16px 10px; background: var(--c-ink); color: var(--c-bg); font: 400 2.4rem/1 var(--font-display); letter-spacing: -.04em; }
+.lpc-root .lp-step h3 { font-size: 1.45rem; margin: 0 0 10px; }
+.lpc-root .lp-step .muted { color: var(--c-ink); opacity: 1; }
+/* gym bag: a plain two-column list with rules, no boxes per item */
+.lpc-root .lp-features { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; border-top: var(--lpc-b); }
+.lpc-root .lp-feature { grid-template-columns: 44px minmax(0, 1fr); gap: 18px; padding: 26px 0; border-bottom: var(--lpc-b3); }
+.lpc-root .lp-feature .fic { width: 44px; height: 44px; background: transparent; color: var(--c-ink); border: var(--lpc-b3); }
+.lpc-root .lp-feature h3 { font-size: 1.1rem; margin: 2px 0 8px; }
+.lpc-root .lp-feature p { color: var(--c-ink); }
+/* world board */
+.lpc-root .lp-board { max-width: none; }
+.lpc-root .lp-more { text-align: left; margin-top: 18px; }
+/* questions: stacked boxes, yellow when open */
+.lpc-root .lp-faq { max-width: none; gap: 0; border: var(--lpc-b); }
+.lpc-root .lp-faq details { background: var(--c-surface); border: 0; padding: 0; }
+.lpc-root .lp-faq details + details { border-top: var(--lpc-b3); }
+.lpc-root .lp-faq summary { font: 400 1rem/1.25 var(--font-display); text-transform: uppercase; padding: 18px 20px; align-items: center; }
+.lpc-root .lp-faq summary:hover { background: var(--c-surface-2); }
+.lpc-root .lp-faq details[open] summary { background: #FFE500; color: #000; border-bottom: var(--lpc-b3); }
+.lpc-root .lp-faq summary::after { content: "+"; color: var(--c-ink); width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; border: var(--lpc-b3); font: 400 1.3rem/1 var(--font-display); }
+.lpc-root .lp-faq details[open] summary::after { content: "\2212"; background: #000; color: #FFE500; border-color: #000; }
+.lpc-root .lp-faq details p { color: var(--c-ink); margin: 0; padding: 18px 20px 22px; max-width: 70ch; }
+/* the bell: a red slab */
+.lpc-root .lp-band { background: #FF3B30; color: #000; border: var(--lpc-b); box-shadow: none; padding: 48px 36px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; }
+.lpc-root .lp-band h2 { color: #000; font-size: clamp(2.2rem, 6vw, 4.8rem); line-height: .92; margin: 0 0 14px; }
+.lpc-root .lp-band p { color: #000; font-weight: 700; font-size: 1.1rem; opacity: 1; margin: 0; }
+.ui .lpc-root .lp-band .ui-btn { background: #000; color: #FFF; border-color: #000; box-shadow: none; }
+.ui .lpc-root .lp-band .ui-btn:hover { background: #FFE500; color: #000; }
+
+@media (max-width: 900px) {
+  .lpc-root .lpc-hero-grid { grid-template-columns: 1fr; }
+  .lpc-root .lpc-hero-copy { border-right: 0; border-bottom: var(--lpc-b); }
+  .lpc-root .lp-card { grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr); margin-top: 0; }
+  .lpc-root .lp-mid { grid-column: auto; grid-row: auto; grid-auto-flow: row; padding: 12px 4px; }
+  .lpc-root .lp-vs { width: auto; height: auto; font-size: 2rem; }
+  .lpc-root .lp-steps, .lpc-root .lp-features { grid-template-columns: 1fr; }
+  .lpc-root .lp-step + .lp-step { border-left: 0; border-top: var(--lpc-b); }
+  .lpc-root .lp-section { padding: 64px 0; }
+}
+@media (max-width: 800px) {
+  .lpc-root .ytf .ytf-in { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .lpc-root .lp-head { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .lpc-root .lp-hero .ui-wrap, .lpc-root .lp-section .ui-wrap { padding: 0 16px; }
+  .lpc-root .lp-hero h1 { font-size: clamp(2.3rem, 11.6vw, 3.4rem); margin: 32px 0 24px; }
+  .lpc-root .lpc-hero-copy { padding: 20px 16px; }
+  .lpc-root .lp-cta .ui-row { grid-template-columns: 1fr; }
+  .lpc-root .lp-cta .ui-btn { width: 100%; }
+  .lpc-root .lp-card { grid-template-columns: minmax(0, 1fr) 60px minmax(0, 1fr); }
+  .lpc-root .lp-corner { padding: 16px 10px; }
+  .lpc-root .lp-corner .nm { font-size: 1.05rem; }
+  .lpc-root .lp-corner .tag { font-size: .62rem; }
+  .lpc-root .lp-corner .cnt { font-size: 3.2rem; padding-top: 18px; }
+  .lpc-root .lp-vs { font-size: 1.5rem; }
+  .lpc-root .lp-clock { font-size: .64rem; padding: 5px 3px 4px; }
+  .lpc-root .lp-bell { font-size: .6rem; }
+  .lpc-root .lp-section { padding: 48px 0; }
+  .lpc-root .lp-band { grid-template-columns: 1fr; padding: 30px 18px; }
+  .lpc-root .lp-band .ui-btn { width: 100%; }
+  .lpc-root .lp-step { padding: 84px 18px 22px; }
+  .lpc-root .lp-faq summary { padding: 16px 14px; font-size: .92rem; }
+  .lpc-root .lp-faq details p { padding: 14px; }
+}
+      </style>
       <section class="lp-hero">
         <div class="ui-wrap">
           <h1>Find an enemy. <em>Throw the first round.</em></h1>
-          <p class="lp-lead">Subsudo is the virtual fight club: it turns your phone or your laptop camera into a punch counter. Record a round, send it to anyone in the world, and let three judges decide. Own your city's board, then go after the world.</p>
-          <div class="lp-cta">
-            <div class="ui-row" anvil:name="guest_cta">
-              <a class="ui-btn primary lg" href="#auth/signup"><i class="ic ic-glove"></i>Join the club, it's free</a>
-              <a class="ui-btn lg lp-try" href="#try"><i class="ic ic-timer"></i>Try a round, no account</a>
-              <a class="ui-btn ghost lg" href="#auth">I have an account</a>
+          <div class="lpc-hero-grid">
+            <div class="lpc-hero-copy">
+              <p class="lp-lead">Subsudo is the virtual fight club: it turns your phone or your laptop camera into a punch counter. Record a round, send it to anyone in the world, and let three judges decide. Own your city's board, then go after the world.</p>
+              <div class="lp-cta">
+                <div class="ui-row" anvil:name="guest_cta">
+                  <a class="ui-btn primary lg" href="#auth/signup"><i class="ic ic-glove"></i>Join the club, it's free</a>
+                  <a class="ui-btn lg lp-try" href="#try"><i class="ic ic-timer"></i>Try a round, no account</a>
+                  <a class="ui-btn ghost lg" href="#auth">I have an account</a>
+                </div>
+                <div class="ui-row" anvil:name="member_cta">
+                  <a class="ui-btn primary lg" href="#home"><i class="ic ic-glove"></i>Open the gym</a>
+                </div>
+              </div>
+              <div class="lp-proof">
+                <span><i class="ic ic-check"></i>Phone or laptop camera</span>
+                <span><i class="ic ic-check"></i>Bouts by mail, no scheduling</span>
+                <span><i class="ic ic-check"></i>Ranked by city and worldwide</span>
+              </div>
             </div>
-            <div class="ui-row" anvil:name="member_cta">
-              <a class="ui-btn primary lg" href="#home"><i class="ic ic-glove"></i>Open the gym</a>
+            <div class="lpc-hero-side">
+              <div class="lp-card" aria-hidden="true">
+                <div class="lp-corner red"><span class="glove">🥊</span><div class="tag">Red corner</div><div class="nm">You</div><div class="pl">Your city</div><div class="cnt"></div><div class="cl">punches landed</div></div>
+                <div class="lp-mid"><div class="lp-vs">VS</div><div class="lp-clock"><b>RD 1</b> · 0:60</div><div class="lp-bell">Fight by mail</div></div>
+                <div class="lp-corner blue"><span class="glove">🥊</span><div class="tag">Blue corner</div><div class="nm">Lagos Lightning</div><div class="pl">Lagos · NG</div><div class="cnt"></div><div class="cl">punches landed</div></div>
+              </div>
             </div>
-          </div>
-          <div class="lp-proof">
-            <span><i class="ic ic-check"></i>Phone or laptop camera</span>
-            <span><i class="ic ic-check"></i>Bouts by mail, no scheduling</span>
-            <span><i class="ic ic-check"></i>Ranked by city and worldwide</span>
-          </div>
-          <div class="lp-card" aria-hidden="true">
-            <div class="lp-corner red"><span class="glove">🥊</span><div class="tag">Red corner</div><div class="nm">You</div><div class="pl">Your city</div><div class="cnt"></div><div class="cl">punches landed</div></div>
-            <div class="lp-mid"><div class="lp-vs">VS</div><div class="lp-clock"><b>RD 1</b> · 0:60</div><div class="lp-bell">Fight by mail</div></div>
-            <div class="lp-corner blue"><span class="glove">🥊</span><div class="tag">Blue corner</div><div class="nm">Lagos Lightning</div><div class="pl">Lagos · NG</div><div class="cnt"></div><div class="cl">punches landed</div></div>
           </div>
         </div>
         <div class="lp-ticker" aria-hidden="true">
