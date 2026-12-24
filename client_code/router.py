@@ -14,7 +14,7 @@ from anvil.js import window
 from . import state
 
 PAGES = {
-    "landing": (None, "Welcome"),
+    "landing": (None, "Virtual fight club, shadow-box and climb the ranks"),
     "auth": ("guest", "Sign in"),
     "home": ("user", "The gym"),
     "fight": ("user", "Fight"),
