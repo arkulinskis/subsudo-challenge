@@ -1,0 +1,11 @@
+<div class="sg-tv">
+  <div class="sg-tv-in" anvil:name="live_part">
+    <header><anvil-component type="Label" name="gym_name" prop:role='["sg-tv-gym"]'></anvil-component><anvil-component type="Label" name="left" prop:role='["sg-tv-left"]'></anvil-component></header>
+    <section class="sg-tv-ch"><anvil-component type="Label" name="ch_title" prop:role='["sg-tv-title"]'></anvil-component><anvil-component type="Label" name="ch_text" prop:role='["sg-tv-text"]'></anvil-component>
+      <div class="sg-tv-fig" anvil:name="fig_box"><div anvil:dom-node="fig"></div></div></section>
+    <ol class="sg-tv-rows" anvil:dom-node="rows"></ol>
+    <anvil-component type="Label" name="empty" prop:text="The board is open. First clean round leads." prop:role='["sg-tv-empty"]'></anvil-component>
+    <footer><anvil-component type="Label" name="join" prop:role='["sg-tv-join"]'></anvil-component><anvil-component type="Label" name="at" prop:role='["sg-tv-at"]'></anvil-component></footer>
+  </div>
+  <div class="sg-tv-off" anvil:name="off_part"><h1>This screen is off</h1><anvil-component type="Label" name="off_text"></anvil-component></div>
+</div>

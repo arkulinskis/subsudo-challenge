@@ -1,0 +1,38 @@
+<anvil-form layout="Subsudo.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap sg-page">
+      <div anvil:name="list_part">
+        <div class="sg-head"><h1>Beginner ladder</h1><p class="muted">Six weeks, three short sessions a week, a rest day between them. Your own ticks, no points.</p></div>
+        <section class="sg-next" anvil:name="next_box">
+          <div><anvil-component type="Label" name="next_title" prop:role='["sg-next-h"]'></anvil-component><anvil-component type="Label" name="next_text"></anvil-component></div>
+          <a class="ui-btn primary lg" anvil:name="next_link" href="#ladder"><span anvil:dom-node="next_go">Start session</span></a>
+        </section>
+        <anvil-component type="RepeatingPanel" name="weeks" prop:item_template="Subsudo.Items.SgRow" prop:role='["sg-rows"]'></anvil-component>
+        <p class="sg-small">Technique follows <a href="https://www.englandboxing.org/wp-content/uploads/2022/03/EB_Boxing-Coaching-Handbook-Part-1_v8-002.pdf" target="_blank" rel="noopener">England Boxing's Coaching Handbook</a> (stance, guard, footwork, the straight wrist, short combinations for beginners). How many weeks and sessions is our own choice. An app can't see your feet or your elbows: a coach in a gym can.</p>
+        <anvil-component type="Button" name="reset_button" prop:text="Start the ladder again" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component>
+      </div>
+      <div anvil:name="day_part">
+        <p><a class="ui-btn ghost sm" href="#ladder"><i class="ic ic-back"></i>The ladder</a></p>
+        <div class="sg-lesson">
+          <anvil-component type="Subsudo.Components.Figure" name="figure"></anvil-component>
+          <div>
+            <anvil-component type="Label" name="day_title" prop:role='["sg-lesson-h"]'></anvil-component>
+            <anvil-component type="Label" name="day_sub" prop:role='["muted"]'></anvil-component>
+            <ol class="sg-cues" anvil:dom-node="cues"></ol>
+            <div class="ui-row"><anvil-component type="Button" name="start_button" prop:text="Start session" prop:role='["btn", "btn-primary", "btn-lg", "ic-glove"]'></anvil-component>
+            <anvil-component type="Button" name="warm_button" prop:text="Warm up first, 90 seconds" prop:role='["btn", "btn-lg"]'></anvil-component></div>
+            <p class="sg-small"><label class="ui-check"><input type="checkbox" anvil:dom-node="left"> I'm left-handed: mirror the figure and the calls</label></p>
+            <p class="sg-small">Stop at once with pain, dizziness or anything in your chest. With a health condition, ask a doctor before you start.</p>
+          </div>
+        </div>
+      </div>
+      <div anvil:name="hold_part"><div anvil:dom-node="hold_box"></div></div>
+      <div class="sg-res" anvil:name="done_part">
+        <anvil-component type="Label" name="done_title" prop:role='["sg-lesson-h"]'></anvil-component>
+        <anvil-component type="Label" name="done_text" prop:role='["sg-res-line"]'></anvil-component>
+        <a class="ui-btn primary lg" href="#ladder">Back to the ladder</a>
+      </div>
+      <anvil-component type="Subsudo.Components.Drill" name="drill"></anvil-component>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -36,12 +36,17 @@ class Try(TryTemplate):
         self._show("setup")
         self.recorder.start(self._keep, secs=30, allow_secs=True, devices=("phone", "camera", "pads"), keep_label="See my score")
 
+    @staticmethod
+    def _round(rnd):
+        """What the server gets, and what this browser keeps for sign-up: the log and which fist the phone started in."""
+        return {k: rnd.get(k) for k in ("device", "secs", "events", "first", "guard") if rnd.get(k) is not None}
+
     def _keep(self, rnd):
-        r = state.call("try_round", {"device": rnd.get("device"), "secs": rnd.get("secs"), "events": rnd.get("events") or []})
+        r = state.call("try_round", self._round(rnd))
         if not r:
             return
         self.rnd, self.res = rnd, r
-        state.store_set(ss.TRY_KEY, {"round": {"device": rnd.get("device"), "secs": rnd.get("secs"), "events": rnd.get("events") or []},
+        state.store_set(ss.TRY_KEY, {"round": self._round(rnd),
                                         "at": window.Date.now(), "score": r["score"], "punches": r["stats"]["punches"],
                                         "device": r["device"], "claimed": False, "invited": False})
         self._result(r)
@@ -58,6 +63,7 @@ class Try(TryTemplate):
         self.ref_line.role = ["ss-ref-line", "fg-ref", "ref-" + (ref.get("verdict") or "none")]
         self.house.items = r["house"]
         self.verdict.text = r["verdict"]
+        self.note.note = r.get("note")
         state.live(self.verdict)
         self.pads_note.visible = r["device"] == "pads"
         me = state.me()

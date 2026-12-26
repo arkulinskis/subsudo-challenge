@@ -47,7 +47,9 @@
       <div class="ui-narrow" anvil:name="reveal_part">
         <anvil-component type="Subsudo.Components.Poster" name="reveal_poster"></anvil-component>
         <div class="ui-card"><anvil-component type="Subsudo.Components.Result" name="reveal_result"></anvil-component></div>
-        <div class="ui-card fg-gap"><anvil-component type="Subsudo.Components.VsBars" name="reveal_bars"></anvil-component></div>
+        <anvil-component type="Subsudo.Components.CoachNote" name="reveal_note"></anvil-component>
+        <div class="ui-card fg-gap"><div anvil:name="duel_card"><h2 class="card-h">Side by side</h2><anvil-component type="Subsudo.Components.Duel" name="reveal_duel"></anvil-component></div>
+          <details class="sg-more"><summary>All the numbers</summary><anvil-component type="Subsudo.Components.VsBars" name="reveal_bars"></anvil-component></details></div>
         <div class="ui-card fg-gap"><anvil-component type="Subsudo.Components.ShareBout" name="reveal_share"></anvil-component></div>
         <div class="ui-row fg-acts">
           <a class="ui-btn primary" anvil:name="reveal_log" href="#home"><i class="ic ic-ranks"></i>Punch log &amp; words</a>
@@ -87,6 +89,7 @@
           <anvil-component type="Label" name="trained_score" prop:role='["fg-score"]'></anvil-component>
           <anvil-component type="Label" name="trained_text" prop:role='["muted"]'></anvil-component>
           <anvil-component type="Label" name="trained_ref" prop:role='["ss-ref-line", "fg-ref"]'></anvil-component>
+          <anvil-component type="Subsudo.Components.CoachNote" name="trained_note"></anvil-component>
           <div class="ui-row fg-center">
             <anvil-component type="Button" name="again_button" prop:text="Another round" prop:role='["btn", "btn-primary", "ic-refresh"]'></anvil-component>
             <a class="ui-btn" href="#find">Find a real fight</a>

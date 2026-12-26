@@ -1,0 +1,32 @@
+<anvil-form layout="Subsudo.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap sg-page">
+      <div anvil:name="list_part">
+        <div class="sg-head"><h1>Called rounds</h1><p class="muted">The voice calls a combination, you throw it. Then breathe, then the next one.</p></div>
+        <anvil-component type="RepeatingPanel" name="levels" prop:item_template="Subsudo.Items.SgRow" prop:role='["sg-rows"]'></anvil-component>
+        <details class="sg-more" anvil:name="voice_box"><summary>Voice and speed</summary>
+          <div class="sg-fields">
+            <div class="ui-field"><span id="cl-v">Who calls</span><anvil-component type="DropDown" name="voice"></anvil-component></div>
+            <div class="ui-field"><span id="cl-p">Speed of the calls</span><anvil-component type="DropDown" name="pace"></anvil-component></div>
+            <anvil-component type="Button" name="hear" prop:text="Hear it" prop:role='["btn", "ic-megaphone"]'></anvil-component>
+          </div>
+          <p class="sg-small">Slower calls leave more time before the first punch and between punches. Scoring uses the slower times too.</p>
+        </details>
+        <details class="sg-more" anvil:name="own_box"><summary>Your own workouts</summary>
+          <anvil-component type="RepeatingPanel" name="own" prop:item_template="Subsudo.Items.SgRow" prop:role='["sg-rows"]'></anvil-component>
+          <div class="sg-fields" anvil:name="form">
+            <label class="ui-field"><span>Name</span><anvil-component type="TextBox" name="w_name" prop:placeholder="Tuesday ten"></anvil-component></label>
+            <label class="ui-field"><span>Combinations, one per line</span><anvil-component type="TextArea" name="w_combos" prop:placeholder="1 2&#10;1 1 2&#10;2 3 b"></anvil-component></label>
+            <div class="ui-field"><span>Calls like</span><anvil-component type="DropDown" name="w_level"></anvil-component></div>
+            <div class="ui-field"><span>Round</span><anvil-component type="DropDown" name="w_secs"></anvil-component></div>
+            <div class="ui-field"><span>Rounds</span><anvil-component type="DropDown" name="w_rounds"></anvil-component></div>
+            <div class="ui-field"><span>Rest</span><anvil-component type="DropDown" name="w_rest"></anvil-component></div>
+            <anvil-component type="Button" name="w_save" prop:text="Save the workout" prop:role='["btn"]'></anvil-component>
+          </div>
+          <p class="sg-small">1 jab, 2 cross, 3 lead hook, 4 rear hook, 5 lead uppercut, 6 rear uppercut, b block. "Lead" is your front hand, so left-handers get everything mirrored.</p>
+        </details>
+      </div>
+      <anvil-component type="Subsudo.Components.Drill" name="drill"></anvil-component>
+    </div>
+  </anvil-block>
+</anvil-form>

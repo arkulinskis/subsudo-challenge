@@ -67,7 +67,7 @@ class Profile(ProfileTemplate):
         self.prev_av.fighter = f
         self.prev_ring.text = f["ring"] or ""
         self.prev_place.fighter = f
-        self.prev_stance.text = v["stance"]
+        self.prev_stance.text = "left-handed" if v["stance"] == "southpaw" else "right-handed"
         self.prev_bio.text = "\u201c%s\u201d" % v["bio"] if v["bio"] else ""
         self.prev_bio.visible = bool(v["bio"])
         self.st_orthodox.classes["on"] = self.stance == "orthodox"
@@ -104,6 +104,9 @@ class Profile(ProfileTemplate):
     @handle("save_card_button", "click")
     def save_card_button_click(self, **event_args):
         r = state.call("update_fighter", self._values())
+        if r:
+            window.SS.setStance(self.stance, True)  # lessons, calls and the phone's hand order follow at once
+            state.me()["stance"] = self.stance
         if r:
             state.toast("Fighter card saved", "ok")
             self.ring_title.text = r["fighter"]["ring"]

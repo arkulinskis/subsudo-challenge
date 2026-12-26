@@ -157,7 +157,7 @@ class Fight(FightTemplate):
         state.set_attr(self.mail_link, "href", "mailto:?subject=" + enc("You've been called out") + "&body=" + enc(msg + "\n\n" + url))
 
     def _train(self):
-        self._plain("Bag work", "A round just for you. Learn how the counting feels before a real bout. 1 point per round, up to 5 a day.")
+        self._plain("Bag work", "A round just for you. 1 point per round, up to 5 a day.")
         self.setup_card.visible = False
         self._train_again()
 
@@ -185,6 +185,7 @@ class Fight(FightTemplate):
         self.trained_ref.text = ref.get("line") or ""
         self.trained_ref.role = ["ss-ref-line", "fg-ref", "ref-" + (ref.get("verdict") or "none")]
         self.trained_ref.visible = bool(ref)
+        self.trained_note.note = res.get("note")
         if best:
             ss.bell(2)
 
@@ -205,6 +206,10 @@ class Fight(FightTemplate):
         self.reveal_poster.bout = b
         self.reveal_result.bout = b
         self.reveal_bars.bout = b
+        self.duel_card.visible = bool(b["a"].get("events") and b["b"].get("events"))
+        self.reveal_duel.bout = b
+        me = b.get("my_side")
+        self.reveal_note.note = b[me].get("note") if me else None
         self.reveal_share.bout = b
         state.set_attr(self.reveal_log, "href", router.href("bout", b["id"]))
         other = b["b"] if b.get("my_side") == "a" else b["a"]

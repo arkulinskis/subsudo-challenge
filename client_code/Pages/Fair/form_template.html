@@ -1,0 +1,39 @@
+<anvil-form layout="Subsudo.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap sg-page sg-read">
+      <div class="sg-head"><h1>How rounds are counted and scored</h1><p class="muted">What the sensors can see, what they can't, and what the numbers are made of.</p></div>
+      <h2>What is measured</h2>
+      <p>A round is a list: when, which hand, which punch, how fast. That list is all we store and all we score. No picture, no video, no sound.</p>
+      <h3>With the phone in your fist</h3>
+      <p>The motion sensor feels one hand, so a bout has two halves: one fist, five seconds to switch, the other fist. Forward is a straight, up and forward an uppercut, a fast turn of the fist a hook, straight up or down a block. The same hand can count again after a third of a second.</p>
+      <h3>With the camera</h3>
+      <p>A hand tracker in your browser follows both fists. A fist that grows quickly in the picture is coming at you, so it is a punch. It works best about 1.5 m away, with the light in front of you and both fists in view.</p>
+      <h2>Where it gets things wrong</h2>
+      <ul>
+        <li><b>Hooks and straights get mixed up.</b> A loose straight can be read as a hook and the other way round. A called round gives half marks when only the hand or only the kind of punch is right.</li>
+        <li><b>Speed is an estimate.</b> It compares you with yourself quite well, and with somebody on another device only roughly. Everything over 13 m/s is thrown out.</li>
+        <li><b>Dark rooms and fast blurs</b> cost punches with the camera. A soft grip costs punches with the phone.</li>
+        <li><b>Nobody sees your feet, hips, chin, elbows or wrists.</b> So no note is ever about them. For that you need a coach in the room.</li>
+      </ul>
+      <h2>The score</h2>
+      <div class="sg-table" role="table" aria-label="Points per punch">
+        <div role="row"><span role="cell">Straight, hook, uppercut</span><span role="cell">1, 1.2 and 1.3 points, times half to double for speed (5 m/s counts once)</span></div>
+        <div role="row"><span role="cell">Block</span><span role="cell">0.6 points, up to as many blocks as punches (ten are always allowed)</span></div>
+        <div role="row"><span role="cell">Combination</span><span role="cell">2 points for three punches or more, each within 0.7 seconds of the last</span></div>
+        <div role="row"><span role="cell">Both hands</span><span role="cell">10% on top once each hand throws a quarter of at least eight punches</span></div>
+        <div role="row"><span role="cell">The total</span><span role="cell">times ten, rounded</span></div>
+      </div>
+      <h2>The three judges</h2>
+      <p>One looks at power, one at volume, one at craft: blocks, variety, both hands. Two judges make a winner, and a gap under 3% is a level round. A bout of 30 seconds is judged like one of 90: both fighters throw the same length.</p>
+      <h2>Called rounds and combinations</h2>
+      <p>Out of 100. Order counts 70: the right punches in the right order, and extra punches cost as much as missing ones. Rhythm and being on time count 30, and only as far as the punches were there. With the phone, only the hand that holds it is asked for.</p>
+      <h2>Left-handed</h2>
+      <p>Left-handed mode turns everything around: your right hand leads, the phone starts in the left fist, figures and calls are mirrored. The same round mirrored gets exactly the same score. We test that with every change.</p>
+      <h2>The ref</h2>
+      <p>The ref runs on our server, after your round. Punches no fist can throw are taken away: back sooner than 0.28 seconds, over 13 m/s, with the wrong hand for that half, after the bell. A round that looks like a machine or a shaken phone goes under review. It stays visible, but it moves no rating, no points and no gym board. Every bout shows the ref's report.</p>
+      <h2>What never touches your rating</h2>
+      <p>Bag work, called rounds, combinations, the ladder, gym challenges and invites to friends. And nothing you can buy does either: not the score, not the rank, not who you meet.</p>
+      <p class="sg-end"><a class="ui-btn primary lg" href="#try"><i class="ic ic-glove"></i>Try a round</a></p>
+    </div>
+  </anvil-block>
+</anvil-form>

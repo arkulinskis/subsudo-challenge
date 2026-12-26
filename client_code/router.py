@@ -28,6 +28,15 @@ PAGES = {
     "profile": ("user", "Your fighter card"),
     "admin": ("admin", "Admin"),
     "try": (None, "Try a round"),  # one round with no account (not in NAV)
+    # training: reached from the gym page's one "Training" row, not from the menu
+    "train": ("user", "Training"),
+    "called": ("user", "Called rounds"),
+    "ladder": ("user", "Beginner ladder"),
+    "combo": (None, "Combinations"),
+    "then": ("user", "Then and now"),
+    "gym": ("user", "My gym"),
+    "screen": (None, "Gym screen"),
+    "fair": (None, "How rounds are scored"),
 }
 NAV = [("home", "Gym", "glove"), ("find", "Find", "megaphone"), ("rankings", "Ranks", "ranks"), ("mail", "Mail", "mail")]
 APP_NAME = "Subsudo"
@@ -75,6 +84,30 @@ def _form(name):
     if name == "try":
         from .Pages.Try import Try
         return Try
+    if name == "train":
+        from .Pages.Train import Train
+        return Train
+    if name == "called":
+        from .Pages.Called import Called
+        return Called
+    if name == "ladder":
+        from .Pages.Ladder import Ladder
+        return Ladder
+    if name == "combo":
+        from .Pages.Combo import Combo
+        return Combo
+    if name == "then":
+        from .Pages.Then import Then
+        return Then
+    if name == "gym":
+        from .Pages.Gym import Gym
+        return Gym
+    if name == "screen":
+        from .Pages.Screen import Screen
+        return Screen
+    if name == "fair":
+        from .Pages.Fair import Fair
+        return Fair
     from .Pages.Admin import Admin
     return Admin
 

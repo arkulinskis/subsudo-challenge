@@ -1,0 +1,16 @@
+---
+custom_component: true
+help_text: 'One thing to fix next, from what the round really measured (Coach.fix_note). Set .note.'
+toolbox_item:
+  group: Subsudo
+  title: Coach note
+---
+<div>
+<section class="sg-coach" anvil:name="box" aria-label="What to fix next">
+  <h2 class="sg-coach-k">Fix this next</h2>
+  <anvil-component type="Label" name="title" prop:role='["sg-coach-t"]'></anvil-component>
+  <anvil-component type="Label" name="text" prop:role='["sg-coach-p"]'></anvil-component>
+  <anvil-component type="Label" name="drill" prop:role='["sg-coach-d"]'></anvil-component>
+  <anvil-component type="Label" name="why" prop:role='["fine-print"]'></anvil-component>
+</section>
+</div>

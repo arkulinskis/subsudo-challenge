@@ -1,0 +1,17 @@
+<anvil-form layout="Subsudo.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap sg-page">
+      <div class="sg-head"><h1>Then and now</h1><p class="muted">Two of your own rounds next to each other, drawn from their punch logs.</p></div>
+      <anvil-component type="Subsudo.Components.Duel" name="duel"></anvil-component>
+      <anvil-component type="Label" name="verdict" prop:role='["sg-verdict"]'></anvil-component>
+      <div class="ui-empty" anvil:name="empty"><h2 class="empty-h">Not enough to compare yet</h2><p>You need two rounds of the same length, recorded the same way. One today, one next week.</p><a class="ui-btn primary" href="#fight/train">Throw a round</a></div>
+      <details class="sg-more" anvil:name="pick_box"><summary>Pick two rounds yourself</summary>
+        <div class="sg-fields">
+          <div class="ui-field"><span>Then</span><anvil-component type="DropDown" name="first"></anvil-component></div>
+          <div class="ui-field"><span>Now</span><anvil-component type="DropDown" name="second"></anvil-component></div>
+          <anvil-component type="Button" name="go_button" prop:text="Compare" prop:role='["btn"]'></anvil-component>
+        </div>
+      </details>
+    </div>
+  </anvil-block>
+</anvil-form>

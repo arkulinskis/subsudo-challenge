@@ -23,7 +23,8 @@
       <div class="ui-narrow" anvil:name="result_part">
         <anvil-component type="Subsudo.Components.Poster" name="result_poster"></anvil-component>
         <div class="ui-card"><anvil-component type="Subsudo.Components.Result" name="result"></anvil-component></div>
-        <div class="ui-card fg-gap"><anvil-component type="Subsudo.Components.VsBars" name="bars"></anvil-component></div>
+        <div class="ui-card fg-gap"><div anvil:name="duel_card"><h2 class="card-h">Side by side</h2><anvil-component type="Subsudo.Components.Duel" name="duel"></anvil-component></div>
+          <details class="sg-more"><summary>All the numbers</summary><anvil-component type="Subsudo.Components.VsBars" name="bars"></anvil-component></details></div>
         <div class="ui-card fg-gap"><anvil-component type="Subsudo.Components.ShareBout" name="share"></anvil-component></div>
         <div class="ui-card iv-after fg-gap">
           <anvil-component type="Label" name="after_title" prop:role='["iv-after-title"]'></anvil-component>

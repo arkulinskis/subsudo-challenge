@@ -16,10 +16,18 @@ class Recorder(RecorderTemplate):
         self._rec, self._on_keep = None, ss.loose(None)
         super().__init__(**properties)
 
-    def start(self, on_keep, secs=None, devices=("phone", "camera"), allow_secs=False, keep_label="Keep the round"):
+    def start(self, on_keep, secs=None, devices=("phone", "camera"), allow_secs=False, keep_label="Keep the round",
+              script=None, auto=False, auto_keep=False, start_label=None, no_warm=False):
+        """script: a called round or combination from the server (Training.issue). auto: skip the choice of gear.
+        auto_keep: hand the round in as soon as the bell goes."""
         self.stop()
         self._on_keep = on_keep
-        opts = {"devices": list(devices), "allowSecs": bool(allow_secs), "keepLabel": keep_label}
+        opts = {"devices": list(devices), "allowSecs": bool(allow_secs), "keepLabel": keep_label, "auto": bool(auto),
+                "autoKeep": bool(auto_keep), "noWarm": bool(no_warm)}
+        if script:
+            opts["script"] = script
+        if start_label:
+            opts["startLabel"] = start_label
         if secs:
             opts["secs"] = secs
         o = ss.js(opts)
@@ -29,9 +37,10 @@ class Recorder(RecorderTemplate):
     def _keep(self, round_js):
         """Called by the engine (a Promise in JS while the server call runs)."""
         try:
-            self._on_keep(ss.py(round_js))
+            return self._on_keep(ss.py(round_js)) is not False  # False keeps the summary on the page for another try
         except Exception as e:
             state.toast(str(e) or "That did not go through.", "error")
+            return False
 
     def stop(self):
         if self._rec is not None:

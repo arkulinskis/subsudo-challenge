@@ -1,36 +1,35 @@
 from anvil import *
 
 from ._anvil_designer import LandingTemplate
-from ... import state
+from ... import lifetime, state
 
 # The app's video on the Addanapp YouTube channel (APP_MAKER/youtube/manifest.json), shown in the Watch section.
 YT_VIDEO = "rh1LPpxX68w"
 # The step-by-step how-to video (APP_MAKER/youtube/watch_both.py), the second frame in the Watch section.
 YT_HOWTO = "u8qV9BK2Ycc"
-TICKER_EXTRA = [{"k": "Three judges", "t": "power · volume · ring craft", "v": ""}]
+GYM_PRICE = 149  # lifetime_config.GYM_PRICE (the server tests compare the two)
 
 
 class Landing(LandingTemplate):
-    """#landing (Persuade): the fight-night title card (red corner vs blue corner, CSS counters) over the world-board
-    ticker, the Watch section (the YouTube video), how it works, the gym bag, the live world top 5, questions, the band.
-    Static copy lives in the template; the ticker and the board come from get_rankings (public)."""
+    """#landing (Persuade): the headline and one button next to the heavy bag anybody can hit at once; how a bout works;
+    three lines about training and gyms; four questions; the videos. Nothing is loaded from the server."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         me = state.me()
-        self.guest_cta.visible = self.band_join.visible = not me
-        self.member_cta.visible = self.band_gym.visible = bool(me)
+        self.guest_cta.visible = not me
+        self.member_cta.visible = bool(me)
         self.dom_nodes["yt_cover"].addEventListener("click", self._play)
         self.dom_nodes["yt_cover_howto"].addEventListener("click", self._play_howto)
-        d = state.call_quiet("get_rankings", "world")
-        rows = (d or {}).get("rows") or []
-        tick = [{"k": "#%s" % r["rank"], "t": r["fighter"]["ring"], "v": str(r["value"])} for r in rows[:8]]
-        if not tick:
-            tick = [{"k": "World belt", "t": "up for grabs", "v": ""}, {"k": "City belts", "t": "waiting in every city", "v": ""}]
-        tick = tick + TICKER_EXTRA
-        self.ticker.items = tick + tick  # doubled, so the loop has no gap
-        self.board.items = [{"r": r, "unit": ""} for r in rows[:5]]
-        self.board_empty.visible = not rows
+        self.bag.setup("black", on_punch=self._punched)
+        if lifetime.gate_on():
+            s = lifetime.status()
+            self.cost_text.text = ("Fighting, rankings, the ladder, called rounds and warm-ups are free. Extras for one fighter are $%d once, a gym licence is $%d once. "
+                                   "No subscription, and nothing you buy changes a score or a rank." % (s.get("price") or 9, GYM_PRICE))
+
+    def _punched(self, n):
+        if n == 6:
+            self.dom_nodes["try_text"].textContent = "Now try a counted round"
 
     def _play(self, event):
         """Swap the video's cover for YouTube's player (privacy-enhanced); nothing loads from YouTube before this click."""

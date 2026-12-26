@@ -1,0 +1,51 @@
+<anvil-form layout="Subsudo.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap sg-page">
+      <div anvil:name="list_part">
+        <div class="sg-head"><h1>Combinations</h1><p class="muted">A coach throws one, you throw it back. Scored on order first, then rhythm.</p></div>
+        <anvil-component type="RepeatingPanel" name="rows" prop:item_template="Subsudo.Items.SgRow" prop:role='["sg-rows"]'></anvil-component>
+        <div class="ui-empty" anvil:name="empty"><h2 class="empty-h">None yet</h2><p>Record one yourself, or open the link your coach sent you.</p></div>
+        <a class="ui-btn primary lg" href="#combo/new"><i class="ic ic-camera"></i>Record a combination</a>
+      </div>
+      <div anvil:name="new_part">
+        <p><a class="ui-btn ghost sm" href="#combo"><i class="ic ic-back"></i>Combinations</a></p>
+        <div class="sg-head"><h1>Record a combination</h1><p class="muted">Ten seconds. Throw it once, clearly, at the speed you want back.</p></div>
+        <div anvil:name="record_part">
+          <anvil-component type="Subsudo.Components.Recorder" name="recorder"></anvil-component>
+          <details class="sg-more"><summary>Type it instead</summary><div class="sg-fields"><label class="ui-field"><span>Moves</span><anvil-component type="TextBox" name="typed" prop:placeholder="1 1 2 3"></anvil-component></label>
+          <anvil-component type="Button" name="typed_button" prop:text="Use these" prop:role='["btn"]'></anvil-component></div>
+          <p class="sg-small">1 jab, 2 cross, 3 lead hook, 4 rear hook, 5 lead uppercut, 6 rear uppercut, b block. Half a second apart.</p></details>
+        </div>
+        <div class="sg-lesson" anvil:name="check_part">
+          <anvil-component type="Subsudo.Components.Figure" name="check_figure"></anvil-component>
+          <div>
+            <h2 class="sg-lesson-h">Is this what you threw?</h2>
+            <p class="muted">Sensors mix up a hook and a straight now and then. Put it right here.</p>
+            <anvil-component type="RepeatingPanel" name="steps" prop:item_template="Subsudo.Items.StepRow" prop:role='["sg-steps"]'></anvil-component>
+            <label class="ui-field"><span>Name</span><anvil-component type="TextBox" name="c_name" prop:placeholder="Thursday opener"></anvil-component></label>
+            <label class="ui-field"><span>One line for your fighters <em>(optional)</em></span><anvil-component type="TextBox" name="c_note"></anvil-component></label>
+            <div class="ui-row"><anvil-component type="Button" name="save_button" prop:text="Save and get the link" prop:role='["btn", "btn-primary", "btn-lg"]'></anvil-component>
+            <anvil-component type="Button" name="redo_button" prop:text="Record again" prop:role='["btn", "btn-lg"]'></anvil-component></div>
+            <p class="sg-small">Stored: which move, and when. Never a picture, never a sound.</p>
+          </div>
+        </div>
+      </div>
+      <div class="sg-lesson" anvil:name="view_part">
+        <anvil-component type="Subsudo.Components.Figure" name="figure"></anvil-component>
+        <div>
+          <anvil-component type="Label" name="c_title" prop:role='["sg-lesson-h"]'></anvil-component>
+          <anvil-component type="Label" name="c_by" prop:role='["muted"]'></anvil-component>
+          <anvil-component type="Label" name="c_moves" prop:role='["sg-moves"]'></anvil-component>
+          <anvil-component type="Label" name="c_text"></anvil-component>
+          <div class="ui-field sg-pace"><span id="cb-p">Speed</span><anvil-component type="DropDown" name="pace"></anvil-component></div>
+          <div class="ui-row"><anvil-component type="Button" name="try_button" prop:text="Throw it back, 30 seconds" prop:role='["btn", "btn-primary", "btn-lg", "ic-glove"]'></anvil-component>
+          <anvil-component type="Button" name="link_button" prop:text="Copy the link" prop:role='["btn", "btn-lg", "ic-copy"]'></anvil-component></div>
+          <anvil-component type="Label" name="tries" prop:role='["muted"]'></anvil-component>
+          <p class="sg-small" anvil:name="guest_note">No account needed to try. Your attempts are kept once you <a href="#auth/signup">join, free</a>.</p>
+        </div>
+      </div>
+      <div class="ui-empty" anvil:name="gone_part"><h2 class="empty-h">Not here any more</h2><p>Ask your coach for a new link.</p><a class="ui-btn" href="#landing">What is Subsudo?</a></div>
+      <anvil-component type="Subsudo.Components.Drill" name="drill"></anvil-component>
+    </div>
+  </anvil-block>
+</anvil-form>

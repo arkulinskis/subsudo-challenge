@@ -69,6 +69,9 @@ class Bout(BoutTemplate):
             self.result.bout = b
             self.bars.bout = b
             self.timeline.bout = b
+            self.duel_card.visible = bool(b["a"].get("events") and b["b"].get("events"))
+            self.duel.bout = b
+            self.note.note = b[me].get("note") if me else None
             for k, box, who, txt in (("a", self.a_quote, self.a_quote_who, self.a_quote_text), ("b", self.b_quote, self.b_quote_who, self.b_quote_text)):
                 w = b[k].get("words")
                 box.visible = bool(w)

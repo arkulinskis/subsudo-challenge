@@ -23,6 +23,14 @@
     '5': ['lead', 'u', 'Lead uppercut'], '6': ['rear', 'u', 'Rear uppercut'], 'b': ['any', 'b', 'Block'] };
   SS.movesText = function (m) { return String(m).split('').map(function (k) { return (SS.MOVES[k] || ['', '', k])[2]; }).join(', '); };
 
+  /* keep a TV or a phone awake; asked again when the tab comes back */
+  var wantAwake = false, lock = null;
+  function askLock() {
+    if (wantAwake && navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function (l) { lock = l; if (!wantAwake) l.release(); }, function () {});
+  }
+  document.addEventListener('visibilitychange', askLock);
+  SS.awake = function (on) { wantAwake = !!on; if (on) askLock(); else if (lock) { lock.release(); lock = null; } };
+
   /* ---------------------------------------------------------------- the caller */
   /* [start, length] in seconds inside calls.mp3 (made on our own computer; the server counts with CLIP_MS too) */
   var CLIPS = { '1': [0, .395], '2': [.515, .51], '3': [1.145, .594], '4': [1.859, .592], '5': [2.571, .742], '6': [3.433, .759], b: [4.312, .556], go: [4.989, .494],
@@ -127,6 +135,29 @@
     }, 1000 / SS.timeScale);
     show();
     return { destroy: destroy };
+  };
+
+  /* ---------------------------------------------------------------- hold and move: the ladder's sessions that nobody counts */
+  SS.hold = function (host, o) {
+    var no = 1, left = o.secs, dead = false, t = 0;
+    host.innerHTML = '<div class="sg-hold"><div class="sg-warm-fig" data-fig></div><div class="sg-warm-side"><p class="sg-small" data-no></p><div class="sg-warm-n" data-n aria-hidden="true"></div><p class="sg-cue" data-cue aria-live="polite"></p>' +
+      '<div class="ui-row"><button type="button" class="ui-btn ghost" data-end>Stop here</button></div></div></div>';
+    var q = function (s) { return host.querySelector(s); };
+    var fig = SS.figure(q('[data-fig]'), { stance: o.stance || SS.stance(), view: 'side', label: o.title });
+    fig.drill(o.move);
+    function head() { q('[data-no]').textContent = 'Round ' + no + ' of ' + o.rounds; q('[data-n]').textContent = left; }
+    function cue() { var i = Math.min(o.cues.length - 1, Math.floor((o.secs - left) / o.secs * o.cues.length)); if (q('[data-cue]').textContent !== o.cues[i]) q('[data-cue]').textContent = o.cues[i]; }
+    function stop() { dead = true; clearInterval(t); fig.destroy(); host.removeEventListener('click', click); }
+    function click(e) { if (e.target.closest('[data-end]')) { stop(); o.onStop(); } }
+    host.addEventListener('click', click);
+    SS.unlockAudio(); SS.bell(1); head(); cue();
+    t = setInterval(function () {
+      if (!host.isConnected || !q('[data-n]')) return stop();
+      if (document.hidden) return;
+      left--; if (left <= 0) { SS.bell(2); if (no >= o.rounds) { stop(); return o.onDone(); } no++; left = o.secs; }
+      head(); cue();
+    }, 1000 / SS.timeScale);
+    return { destroy: function () { if (!dead) stop(); } };
   };
 
   /* ---------------------------------------------------------------- the rest between rounds */

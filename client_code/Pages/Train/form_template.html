@@ -1,0 +1,14 @@
+<anvil-form layout="Subsudo.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap sg-page">
+      <div class="sg-head"><h1>Training</h1><p class="muted">None of this moves your rating, your record or your belts.</p></div>
+      <section class="sg-next">
+        <div><anvil-component type="Label" name="next_title" prop:role='["sg-next-h"]'></anvil-component><anvil-component type="Label" name="next_text"></anvil-component></div>
+        <a class="ui-btn primary lg" anvil:name="next_link" href="#ladder"><span anvil:dom-node="next_go">Start</span></a>
+      </section>
+      <anvil-component type="RepeatingPanel" name="rows" prop:item_template="Subsudo.Items.SgRow" prop:role='["sg-rows"]'></anvil-component>
+      <anvil-component type="Subsudo.Components.CoachNote" name="note"></anvil-component>
+      <p class="sg-small"><a href="#fair">How rounds are counted and scored</a></p>
+    </div>
+  </anvil-block>
+</anvil-form>

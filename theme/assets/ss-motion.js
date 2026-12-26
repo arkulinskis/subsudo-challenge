@@ -193,6 +193,7 @@
       (script.items || []).forEach(function (it) { it.moves.split('').forEach(function (k) { n[SS.MOVES[k][0]]++; }); });
       var useLead = n.lead >= n.rear; return useLead ? lead : (lead === 'L' ? 'R' : 'L');
     }
+    var bye = new AbortController();   // the host is reused for the next round: an old recorder must let go of its clicks
     var resolve, cleanups = [], timers = [];
     var promise = new Promise(function (r) { resolve = r; });
 
@@ -242,7 +243,7 @@
       }[device];
       return '<ol class="rc-how">' + steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol><p class="sg-small"><a href="#fair">How rounds are counted and scored</a></p>';
     }
-    host.addEventListener('toggle', function (e) { if (e.target.matches && e.target.matches('.rc-more')) openHow = e.target.open; }, true);
+    host.addEventListener('toggle', function (e) { if (e.target.matches && e.target.matches('.rc-more')) openHow = e.target.open; }, { capture: true, signal: bye.signal });
 
     /* before the first counted round in three hours: a 90-second warm-up, offered, never forced */
     function warmGate() {
@@ -278,13 +279,13 @@
         if (opts.onKeep) UI.busy(keep, Promise.resolve().then(function () { return opts.onKeep(r); })).catch(function (err) { UI.toast(err.message || 'That did not go through.', 'error'); });
         else { host._round = null; resolve(r); }
       }
-    });
+    }, { signal: bye.signal });
     host.addEventListener('change', function (e) {
       var p = e.target.getAttribute && e.target.getAttribute('data-pref');
       if (p) SS.setPref(p, e.target.checked);
       if (p === 'music' && e.target.checked) SS.music('walkout');
       if (e.target.matches && e.target.matches('[data-left]')) { lead = SS.lead(SS.setStance(e.target.checked ? 'southpaw' : 'orthodox')); pick(); }
-    });
+    }, { signal: bye.signal });
 
     /* ---------------------------------------------------------------- running a round */
     function start() {
@@ -555,6 +556,6 @@
     SS.tapPad = function (i) { if (live && live.pad) live.pad(i); };
 
     if (opts.auto) { pick(); start(); } else pick();
-    return { promise: promise, destroy: function () { stopAll(); SS.music(null); } };
+    return { promise: promise, destroy: function () { bye.abort(); stopAll(); SS.music(null); } };
   };
 })();

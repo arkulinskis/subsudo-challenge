@@ -1,0 +1,63 @@
+<anvil-form layout="Subsudo.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap sg-page">
+      <div anvil:name="none_part">
+        <div class="sg-head"><h1>My gym</h1><p class="muted">One challenge a week for everybody who trains together, and a screen for the wall.</p></div>
+        <div class="sg-two">
+          <section><h2>Join your gym</h2><p class="muted">Your coach has a six-letter code.</p>
+            <div class="sg-fields"><label class="ui-field"><span>Code</span><anvil-component type="TextBox" name="code_box" prop:placeholder="K7M2QX"></anvil-component></label>
+            <anvil-component type="Button" name="find_button" prop:text="Find the gym" prop:role='["btn", "btn-primary"]'></anvil-component></div></section>
+          <section><h2>You run a gym?</h2><anvil-component type="Label" name="offer_text" prop:role='["muted"]'></anvil-component>
+            <div class="sg-fields"><label class="ui-field"><span>The gym's name</span><anvil-component type="TextBox" name="name_box" prop:placeholder="Corner Street Boxing"></anvil-component></label>
+            <anvil-component type="Button" name="open_button" prop:text="Open it" prop:role='["btn"]'></anvil-component></div></section>
+        </div>
+      </div>
+
+      <div class="ui-narrow" anvil:name="join_part">
+        <anvil-component type="Label" name="join_title" prop:role='["sg-lesson-h"]'></anvil-component>
+        <p>The coach sees your ring name in the member list. The gym's screen shows you only if you say so here, and you can change it any time.</p>
+        <anvil-component type="CheckBox" name="join_shown" prop:text="Show my rounds on the gym's screen"></anvil-component>
+        <label class="ui-field"><span>Name on the screen <em>(empty: your ring name)</em></span><anvil-component type="TextBox" name="join_name"></anvil-component></label>
+        <div class="ui-row"><anvil-component type="Button" name="join_button" prop:text="Join" prop:role='["btn", "btn-primary", "btn-lg"]'></anvil-component><a class="ui-btn ghost lg" href="#gym">Not now</a></div>
+      </div>
+
+      <div anvil:name="gym_part">
+        <div class="sg-head"><anvil-component type="Label" name="gym_name" prop:role='["sg-lesson-h"]'></anvil-component></div>
+        <section class="sg-next">
+          <div><anvil-component type="Label" name="ch_title" prop:role='["sg-next-h"]'></anvil-component><anvil-component type="Label" name="ch_text"></anvil-component><anvil-component type="Label" name="ch_mine"></anvil-component></div>
+          <anvil-component type="Button" name="go_button" prop:text="Take the challenge" prop:role='["btn", "btn-primary", "btn-lg", "ic-glove"]'></anvil-component>
+        </section>
+        <div class="sg-lesson sg-ch-fig" anvil:name="ch_fig_box"><anvil-component type="Subsudo.Components.Figure" name="ch_figure"></anvil-component></div>
+        <h2>This week</h2>
+        <anvil-component type="RepeatingPanel" name="board" prop:item_template="Subsudo.Items.SgRow" prop:role='["sg-rows"]'></anvil-component>
+        <anvil-component type="Label" name="board_empty" prop:text="Nobody who shows their rounds has thrown one this week." prop:role='["muted"]'></anvil-component>
+
+        <details class="sg-more" anvil:name="me_box"><summary><span anvil:dom-node="me_sum">You on the screen</span></summary>
+          <div class="sg-fields">
+            <anvil-component type="CheckBox" name="me_shown" prop:text="Show my rounds on the gym's screen"></anvil-component>
+            <label class="ui-field"><span>Name on the screen <em>(empty: your ring name)</em></span><anvil-component type="TextBox" name="me_name"></anvil-component></label>
+            <anvil-component type="Button" name="me_save" prop:text="Save" prop:role='["btn"]'></anvil-component>
+            <anvil-component type="Button" name="leave_button" prop:text="Leave this gym" prop:role='["btn", "btn-ghost"]'></anvil-component>
+          </div>
+        </details>
+
+        <div anvil:name="coach_part">
+          <h2 class="sg-coach-line">For the coach</h2>
+          <anvil-component type="RepeatingPanel" name="coach_rows" prop:item_template="Subsudo.Items.SgRow" prop:role='["sg-rows"]'></anvil-component>
+          <details class="sg-more"><summary>Change this week's challenge</summary>
+            <div class="sg-fields"><div class="ui-field"><span>Challenge</span><anvil-component type="DropDown" name="ch_pick"></anvil-component></div>
+            <anvil-component type="Button" name="ch_save" prop:text="Set it" prop:role='["btn"]'></anvil-component></div>
+            <p class="sg-small">Each challenge has its own board. <a href="#combo/new">Record a new combination</a>.</p></details>
+          <details class="sg-more"><summary><span anvil:dom-node="mem_sum">Members</span></summary><anvil-component type="RepeatingPanel" name="members" prop:item_template="Subsudo.Items.SgRow" prop:role='["sg-rows"]'></anvil-component></details>
+          <details class="sg-more" anvil:name="past_box"><summary>Best of the last four weeks</summary><anvil-component type="RepeatingPanel" name="past" prop:item_template="Subsudo.Items.SgRow" prop:role='["sg-rows"]'></anvil-component></details>
+          <div class="sg-licence" anvil:name="licence_box">
+            <div><anvil-component type="Label" name="lic_title" prop:role='["sg-next-h"]'></anvil-component><anvil-component type="Label" name="lic_text"></anvil-component><anvil-component type="Label" name="lic_test" prop:text="Test mode: no real money moves." prop:role='["fine-print"]'></anvil-component></div>
+            <anvil-component type="Button" name="buy_button" prop:text="Get the gym licence" prop:role='["btn"]'></anvil-component>
+          </div>
+          <anvil-component type="Button" name="close_button" prop:text="Close this gym" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component>
+        </div>
+      </div>
+      <anvil-component type="Subsudo.Components.Drill" name="drill"></anvil-component>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -78,13 +78,14 @@
   try {
     // ---- signed out
     await open('#landing', /Throw the first round/);
-    const fighterLink = await until(() => $('.lp-board a.rk-row[href^="#fighter/"]'), 'the world top 5 (demo fighters)', 20000).catch(() => null);
-    if (!fighterLink) bad.push('#landing: the world board is empty');
-    if ($$('.lp-ticker .tk').length < 4) bad.push('#landing: no ticker');
-    if (!$('.ss-av')) bad.push('#landing: no avatars drawn');
-    const fighterHash = fighterLink ? fighterLink.getAttribute('href') : null;
+    $('.sg-bag [data-hand="L"]').click(); $('.sg-bag [data-hand="R"]').click();
+    if ($('.sg-bag [data-count]').textContent !== '2') bad.push('#landing: the bag does not count');
+    await open('#fair', /The three judges/);
+    await open('#combo/not-a-real-token', /Not here any more/);
     await open('#rankings', /Rankings/);
     if (!$('.rk-pod')) bad.push('#rankings: no podium');
+    const fighterLink = await until(() => $('a[href^="#fighter/"]'), 'a ranked demo fighter', 20000).catch(() => null);
+    const fighterHash = fighterLink ? fighterLink.getAttribute('href') : null;
     await open('#rankings/week', /7 days/);
     await open('#rankings/city', /Rankings/);
     if (fighterHash) {
@@ -103,7 +104,7 @@
     // ---- a new member
     const ok = await signUp('Smoke Tester', 'smoke' + Date.now() + '@example.com', 'Ss-' + Math.random().toString(36).slice(2) + '-Kq7');
     if (!ok) throw new Error('sign-up failed');
-    await open('#home', /Pick a fight/);
+    await open('#home', /Challenge a friend/);
     const answer = $('a.ui-btn[href^="#fight/answer/"]');
     if (!answer) bad.push('#home: no welcome bout to answer');
     await open('#find', /Find a fight/);
@@ -121,6 +122,13 @@
       await open('#fight/call/' + fighterHash.split('/')[1], /Calling out/);
       if (scorecards) await open(scorecards.getAttribute('href'), /Mail/);
     }
+    await open('#train', /Then and now/);
+    await open('#called', /Rookie/);
+    await open('#ladder', /Six weeks/);
+    await open('#ladder/2-1', /One jab/);
+    await open('#combo', /Record a combination/);
+    await open('#then', /Then and now/);
+    await open('#gym', /Join your gym/);
     await open('#fight/open', /Open call-out/);
     await open('#fight/invite', /Invite a friend/);
     await open('#fight/train', /Bag work/);

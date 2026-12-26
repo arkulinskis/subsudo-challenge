@@ -1,0 +1,25 @@
+---
+custom_component: true
+help_text: 'A round that follows a script, start to result: recorder, rests between rounds, score, note. Call begin(start, save, ...).'
+toolbox_item:
+  group: Subsudo
+  title: Scripted round
+---
+<div class="sg-drill">
+  <div anvil:name="round_part"><anvil-component type="Label" name="round_no" prop:role='["sg-round-no"]'></anvil-component><anvil-component type="Subsudo.Components.Recorder" name="recorder"></anvil-component></div>
+  <div anvil:name="rest_part"><div anvil:dom-node="rest_box"></div></div>
+  <div class="sg-res" anvil:name="result_part">
+    <anvil-component type="Label" name="kicker" prop:role='["muted"]'></anvil-component>
+    <anvil-component type="Label" name="score" prop:role='["fg-score"]'></anvil-component>
+    <anvil-component type="Label" name="line" prop:role='["sg-res-line"]'></anvil-component>
+    <div class="sg-strip" anvil:dom-node="strip" role="img"></div>
+    <anvil-component type="Label" name="rounds_line" prop:role='["muted"]'></anvil-component>
+    <anvil-component type="Label" name="ref_line" prop:role='["ss-ref-line"]'></anvil-component>
+    <anvil-component type="Label" name="extra" prop:role='["sg-res-line"]'></anvil-component>
+    <anvil-component type="Subsudo.Components.CoachNote" name="note"></anvil-component>
+    <div class="ui-row sg-res-acts">
+      <a class="ui-btn primary lg" href="#train" anvil:name="next_link"><span anvil:dom-node="next_text">Back to training</span></a>
+      <anvil-component type="Button" name="again_button" prop:text="Again" prop:role='["btn", "btn-lg", "ic-refresh"]'></anvil-component>
+    </div>
+  </div>
+</div>

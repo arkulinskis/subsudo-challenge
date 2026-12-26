@@ -26,6 +26,8 @@ def me():
 
 def set_me(value):
     _state["me"] = value or None
+    if value and value.get("stance"):
+        window.SS.setStance(value["stance"], True)  # left-handed mode follows the account to every device
 
 
 def is_admin():

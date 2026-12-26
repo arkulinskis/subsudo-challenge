@@ -29,7 +29,9 @@
             <div class="ui-card"><h2 class="card-h">Tale of the tape</h2><anvil-component type="Subsudo.Components.VsBars" name="bars"></anvil-component></div>
           </div>
           <div class="ui-card bt-gap"><anvil-component type="Subsudo.Components.ShareBout" name="share"></anvil-component></div>
-          <div class="ui-card bt-gap"><h2 class="card-h">Punch log</h2><anvil-component type="Subsudo.Components.Timeline" name="timeline"></anvil-component></div>
+          <anvil-component type="Subsudo.Components.CoachNote" name="note"></anvil-component>
+          <div class="ui-card bt-gap"><div anvil:name="duel_card"><h2 class="card-h">Side by side</h2><anvil-component type="Subsudo.Components.Duel" name="duel"></anvil-component></div>
+            <details class="sg-more"><summary>Punch log, punch by punch</summary><anvil-component type="Subsudo.Components.Timeline" name="timeline"></anvil-component></details></div>
           <div class="ui-card bt-gap" anvil:name="words_card">
             <h2 class="card-h">Words</h2>
             <div class="bt-words">

@@ -20,6 +20,17 @@ def _toast(message, kind=""):
 window.SS_HOST = window.Object()
 window.SS_HOST.toast = _toast
 
+
+def _save_stance(stance):
+    """Left-handed mode was switched in the recorder or a lesson: keep it on the account too."""
+    if state.me():
+        r = state.call_quiet("set_stance", stance)
+        if isinstance(r, dict) and r.get("ok"):
+            state.me()["stance"] = stance
+
+
+window.SS_HOST.stance = _save_stance
+
 legal.setup(LEGAL_THEME)
 state.set_me(anvil.server.call("get_me"))
 if state.me():
