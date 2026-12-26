@@ -22,6 +22,7 @@ class CoachNote(CoachNoteTemplate):
         self._note = n
         self.box.visible = bool(n)
         if n:
+            self.dom_nodes["head"].textContent = "What we saw" if n["key"] in ("good", "thin") else "Fix this next"
             for label, key in ((self.title, "title"), (self.text, "text"), (self.drill, "drill"), (self.why, "why")):
                 label.text = n.get(key) or ""
                 label.visible = bool(n.get(key))

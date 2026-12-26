@@ -10,11 +10,11 @@ and city rankings move. Bouts arrive as messages (Mail), so nothing has to be li
 
 ## What it does
 
-**For visitors:** a landing page (gym scene, how it works, live World top 5, FAQ), public rankings (`#rankings`) and
+**For visitors:** a landing page (a heavy bag you can hit at once with click, drag, F and J, one button, how it works, FAQ), how rounds are counted and scored (`#fair`), public rankings (`#rankings`) and
 fighter pages (`#fighter/<id>`), sign-up with email and password or Google, Privacy & Terms, and **friend invites**: anyone with an
 invite link (`#invite/<token>`) can fight back without an account, see the result at once, and claim the bout onto their
 record if they sign up later on the same device.
-- **Try a round, no account** (`#try`, a third button in the landing hero): a safe-swing card (strap or grip, an arm's
+- **Try a round, no account** (`#try`, the one button in the landing hero): a safe-swing card (strap or grip, an arm's
   length clear, soft elbows, 1.5 m from the screen), one round (phone, camera or pads, 30 s by default), the score, the
   ref's report and "vs the house" (Rookie / Club / Pro / Champion, ticked or crossed: `try_round` judges it against the
   house and writes nothing). The round stays in the browser for 24 hours: after sign-up the gym page saves it once as
@@ -24,9 +24,21 @@ record if they sign up later on the same device.
   ("Kofi beat Ana by knockout | Subsudo") and opens the bout.
 
 **For members:**
-- **The gym** (`#home`): fighter card with rating, tier, record, KOs, points, top speed, world and city rank, belts;
-  "In your corner" (bouts waiting for your answer); four ways to fight; bouts you're waiting on; recent results; your
-  city's board; "fair fights" (opponents near your rating, other cities first); bag-work bests.
+- **The gym** (`#home`): one line about you, the one thing to do next, your own bag with your belts and your last round
+  to replay, the note from that round, four quiet ways to go on; bouts, fair fights and your city are folded below.
+- **Training** (`#train`), none of it touches rating, record or belts:
+  - **Called rounds** (`#called`): four levels, real round and rest times, our recorded voice (`theme/assets/calls.mp3`,
+    made locally) or the device's. The server builds every script (`Coach.called_script`) and scores the answer.
+  - **Beginner ladder** (`#ladder`): 18 sessions in six weeks with a drawn figure, from the stance to a full round.
+  - **Combinations** (`#combo`, public `#combo/<token>`): record or type one, share the link, scored on order (70) and
+    rhythm (30). Only moves and times are stored.
+  - **Then and now** (`#then`): two of your rounds side by side, drawn from their punch logs.
+  - **Warm-up**: 90 seconds, offered before the first counted round in three hours, always skippable.
+  - **Left-handed**: mirrors figures, calls, pads and the phone's hand order; a mirrored log gets the same score.
+- **One note after every round** (`Coach.fix_note`, `script_note`): only from what was measured, or "too little to go on".
+- **My gym** (`#gym`): a weekly challenge, a board and a TV page (`#screen/<key>`, renewable secret link). Only members who
+  said yes are on it; faked rounds never are. Free up to 8 members, one-time licence above that (`Gyms.py`).
+- **Fighter's extras** ($9 once, `lifetime_config.py`): own workouts, more combinations, any two rounds, bag leathers.
 - **Recording a round** (`#fight/...`): pick the gear (phone / camera, plus on-screen pads for training), 30/60/90 s,
   bell and punch sounds, the corner voice, a 3-2-1 countdown, the live round (timer ring, punch count, last punch and
   speed, left/right/blocks, flash on each hit), a summary, then keep or redo.

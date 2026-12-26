@@ -7,6 +7,7 @@ from ._anvil_designer import ScreenTemplate
 from ... import ss, state
 
 EVERY_MS = 20000
+HEAL_MS = 150000
 
 
 class Screen(ScreenTemplate):
@@ -17,6 +18,7 @@ class Screen(ScreenTemplate):
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         self.key, self._timer, self._fig, self._last, self._sig = (args[0] if args else ""), None, None, None, None
+        self._born = window.Date.now()
         self._tick_js = anvil.js.report_exceptions(self._tick)
         self.live_part.visible, self.off_part.visible = False, False
         state.heading(self.gym_name, 1)
@@ -78,8 +80,23 @@ class Screen(ScreenTemplate):
         self.at.text = "Updated %s" % t if s < 60 else "No connection. Last update %s" % t
 
     def _tick(self, *args):
-        if anvil.js.get_dom_node(self).isConnected:
+        if not anvil.js.get_dom_node(self).isConnected:
+            return
+        old = window.Date.now() - (self._last or self._born)
+        if old > 60000:
+            self._age()   # a dead connection can leave the call hanging without an error: say so meanwhile
+        if old > HEAL_MS:
+            self._heal()
+        else:
             self._load()
+
+    def _heal(self):
+        """Nobody touches a TV: once the site answers again, the page starts itself afresh."""
+        try:
+            if ss.loose(window.fetch(window.location.pathname, {"cache": "no-store"})).ok:
+                window.location.reload()
+        except Exception as e:
+            print("Still no connection: %r" % (e,))
 
     @handle("", "show")
     def form_show(self, **event_args):

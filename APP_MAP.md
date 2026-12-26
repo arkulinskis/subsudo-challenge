@@ -34,6 +34,8 @@ around them with an offset instead of whole files.
 - **Locker**: part names/colours come from `SS.AVATAR` (JS) so they match the drawing; `Fighters.AVATAR_PARTS` must keep the same counts. Rows update in place (`PartRow.show`) to keep keyboard focus.
 - **Admin house fighter** is a DropDown of `HOUSE_FIGHTERS` (the JS version also allowed typing a new name).
 - Recorder gear icon wrapper is `.rc-ic` (`.ic` is the icon-mask class). Athletic-tape rules (`.ss-h::after`) and poster shadows are deliberate (`design-ok`).
+- **Training** (2026-12-26): `Coach.py` = pure rules (scripts, script scoring, notes, ladder), `Training.py` = callables with one-use session tickets (`issue`/`claim`), `Gyms.py` = gyms, consent, TV page, licence. Client: `Components/Drill` runs every round with calls, `ss-train.js` (caller, warm-up, rest, duel), `ss-figure.js` (canvas boxer), `ss-bag.js` (3D bag, never shown during a round).
+- Recorder: `opts.script` with items = a called round (phone stays in one fist); a script WITHOUT items = an ordinary round with a ticket.
 - Tests: `tools/ui/smoke.js` (every address guest/member/admin at 1280 + 390 px, incl. #try and a public bout, plus one fast pad round: `SS.timeScale`, `SS.tapPad`).
 - **Referee** (2026-11-20): `Boxing.referee` (end of `clean_round`) + `Boxing.round_record` (every round row) store `stats["ref"]`; `Fights.finish` makes a bout unranked when `B.ref_counts` is False; `Fights.ref_view` -> Components/Result "The ref's report"; admin `HouseFights.admin_ref_check` (retro reports only). Details in the guide.
 - **#try** = Pages/Try + `Fights.try_round` (public, writes nothing) + storage `subsudo.try_round` (Home `_claim_try`, Fight invite "Use your try-out round").

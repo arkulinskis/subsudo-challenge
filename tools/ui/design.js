@@ -10,8 +10,8 @@
    The master copy is APP_MAKER/design/design.js; apps copy it into tools/ui/. Add the app's pages to PUBLIC/MEMBER.
    Resolves to {ok, log}. Keep log lines ASCII (the Windows console). */
 (async function () {
-  const PUBLIC = ['#landing', '#auth', '#auth/signup', '#rankings', '#rankings/week'];
-  const MEMBER = ['#home', '#find', '#find/calls', '#rankings/city', '#mail', '#fight/train', '#fight/open', '#fight/invite', '#locker', '#profile'];
+  const PUBLIC = ['#landing', '#auth', '#auth/signup', '#rankings', '#rankings/week', '#fair', '#try'];
+  const MEMBER = ['#home', '#find', '#find/calls', '#rankings/city', '#mail', '#fight/train', '#fight/open', '#fight/invite', '#locker', '#profile', '#train', '#called', '#ladder', '#ladder/2-1', '#combo/new', '#then', '#gym'];
   const OVERUSED = ['inter', 'roboto', 'plus jakarta sans', 'geist', 'space grotesk', 'fraunces'];
   const phone = window.innerWidth < 600;
   const log = [], bad = [];

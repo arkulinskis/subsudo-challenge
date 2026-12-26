@@ -182,8 +182,9 @@
   SS.recorder = function (host, opts) {
     opts = opts || {};
     var devices = opts.devices || ['phone', 'camera'];
-    var script = opts.script || null, lead = script ? script.lead : SS.lead();
-    var secs = opts.secs || (script && script.secs) || UI.store.get('secs', 60);
+    // a script without calls (a gym's plain round) is an ordinary round with a ticket: two fists, the usual briefing
+    var ticket = opts.script ? opts.script.ticket : null, script = opts.script && (opts.script.items || []).length ? opts.script : null, lead = script ? script.lead : SS.lead();
+    var secs = opts.secs || (opts.script && opts.script.secs) || UI.store.get('secs', 60);
     var device = UI.store.get('device', coarse() ? 'phone' : 'camera');
     if (devices.indexOf(device) < 0) device = devices.indexOf(coarse() ? 'phone' : 'camera') >= 0 ? (coarse() ? 'phone' : 'camera') : devices[0];
     var fist = script ? (opts.fist || askedFist()) : null;   // the one hand that holds the phone in a called round
@@ -410,7 +411,7 @@
       stopAll();
       var sc = SS.score(events, secs), s = sc.stats;
       host._round = { device: device, secs: secs, events: events, score: sc.score, stats: s };
-      if (script) host._round.ticket = script.ticket;
+      if (ticket) host._round.ticket = ticket;
       if (extra) for (var k in extra) host._round[k] = extra[k];
       if (opts.autoKeep && opts.onKeep) {   // a called round: straight to the ref; the summary only if that fails
         host.innerHTML = '<div class="rc"><p class="sg-wait" role="status">' + (device === 'listen' ? 'Round done.' : 'The ref is counting\u2026') + '</p></div>';
@@ -506,7 +507,7 @@
         det.feed(t, hands, (video.videoWidth || 4) / (video.videoHeight || 3));
       }
       function begin() {
-        el.querySelector('[data-camtag]').textContent = 'Tracking';
+        el.querySelector('[data-camtag]').textContent = 'Tracking'; el.querySelector('[data-msg]').textContent = '';
         det.calib = { L: [], R: [] };
         hit = run([{ kind: 'count', dur: 3, label: 'Hold your guard', say: script ? '' : 'Hands up' }, { kind: 'fight', dur: secs, label: script ? script.title : 'Both hands' }], {
           onFight: function () { det.settle(); },

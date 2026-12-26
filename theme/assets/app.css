@@ -1638,7 +1638,7 @@ html.ui-dark .lk-mirror { background: #1F1F1F; }
 .sg-note { font-weight: 600; margin: 0 0 14px; background: var(--c-brand-soft); padding: 10px 14px; }
 .sg-wait { font: 400 1.5rem/1.2 var(--font-display); text-transform: uppercase; text-align: center; padding: 60px 0; }
 .rc-line { font-size: 1.05rem; margin: 8px 0 18px; }
-.sg-gate { max-width: 640px; }
+.sg-gate { max-width: 640px; margin: 28px 0 0; }
 .sg-gate h2 { font-size: clamp(1.8rem, 5vw, 2.8rem); margin: 0 0 10px; }
 .rc-call { position: relative; min-height: clamp(150px, 30vw, 230px); display: grid; align-content: center; justify-items: center; gap: 2px; font: 400 clamp(2.4rem, 10vw, 4.6rem)/1 var(--font-display); text-transform: uppercase; color: #FFF; }
 .rc-call.many { font-size: clamp(1.8rem, 7vw, 3.2rem); }
@@ -1717,7 +1717,9 @@ html.ui-dark .lk-mirror { background: #1F1F1F; }
 .ui .anvil-role-sg-verdict { font-size: 1.2rem; font-weight: 600; margin: 20px 0; }
 
 /* gym, scoring notes */
-.sg-coach-line { margin-top: 40px; }
+.sg-page .sg-coach-line { margin-top: 48px; }
+.sg-lesson .ui-field { margin: 0 0 16px; }
+.sg-lesson .sg-steps + .ui-field { margin-top: 20px; }
 .sg-licence { display: flex; gap: 16px 28px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 22px 0; }
 .sg-licence > div { flex: 1 1 320px; }
 .sg-read { max-width: 760px; font-size: 1.05rem; line-height: 1.6; }
