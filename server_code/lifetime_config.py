@@ -1,20 +1,27 @@
-"""What lifetime access means in THIS app (Lifetime.py is the same in every app; this file is the app's own).
+"""What the one-time prices mean in THIS app (Lifetime.py is the same in every app; this file is the app's own).
 
-    APP_NAME   shown on the offer and on the Stripe receipt
-    FREE       what everyone gets (shown on the offer, so people see what they keep)
-    PAID       what the one-time price unlocks (shown on the offer); keep each line short
-    PRICE      the one-time price in US dollars
-    CAPS       fair-use limits for lifetime buyers per month, e.g. {"scans": 20} (check with Lifetime.within_cap)
-    FREE_CAPS  the same limits for free users, e.g. {"scans": 3}
-Written by tools/lifetime_rollout.py from APP_MAKER/money/lifetime/plan.json; edit freely afterwards.
+    PRICE      the fighter's extras, once, in US dollars (checked in Training.extras)
+    GYM_PRICE  one gym, once (checked in Gyms.paid)
+    FREE/PAID  the two lists on the offer
+Nothing sold here changes a score, a rating, a rank, points or who meets whom.
 """
 APP_NAME = "Subsudo"
 FREE = [
-    "Every paid feature, for good",
+    "Every bout, the ref, ratings, belts and boards",
+    "All four levels of called rounds",
+    "The six-week beginner ladder, warm-ups, left-handed mode",
+    "One note after every round, your first and latest round compared",
+    "Every combination a coach sends you, and two of your own",
+    "Bag work, friend invites, posters",
 ]
 PAID = [
-    "Every paid feature, for good",
+    "Your own called workouts: your combinations, up to 12 rounds",
+    "20 combinations of your own instead of two",
+    "Compare any two of your rounds, not only the first and the latest",
+    "Four more leathers for your bag in the gym",
 ]
-PRICE = 34
+PRICE = 9
+GYM_PRICE = 149
+GYM_FREE_MEMBERS, GYM_MAX_MEMBERS = 8, 300
 CAPS = {}
 FREE_CAPS = {}

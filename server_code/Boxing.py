@@ -64,9 +64,12 @@ def clamp(v, lo, hi):
 
 
 # ------------------------------------------------------------------------------------------------ rounds
-def clean_round(rnd, secs=None, training=False):
+def clean_round(rnd, secs=None, training=False, lengths=ROUND_SECS):
     """Validate a round from the browser. Returns (round, None) or (None, "message").
-    Pad rounds (tapping the screen) are allowed for training only."""
+    Pad rounds (tapping the screen) are allowed for training only. `lengths`: the round lengths this kind of round
+    allows (bouts 30, 60 or 90 s; called rounds and combinations have their own).
+    first = "L": a left-handed fighter's phone round starts with the left fist. hand = "L"/"R": the phone stayed in one
+    fist for the whole round (called rounds and combinations). guard: see clean_guard."""
     if not isinstance(rnd, dict):
         return None, "That round didn't come through. Please record it again."
     device = rnd.get("device")
@@ -76,8 +79,8 @@ def clean_round(rnd, secs=None, training=False):
         rsecs = int(rnd.get("secs") or 0)
     except (TypeError, ValueError):
         rsecs = 0
-    if rsecs not in ROUND_SECS:
-        return None, "Rounds are 30, 60 or 90 seconds."
+    if rsecs not in lengths:
+        return None, "Rounds are 30, 60 or 90 seconds." if lengths == ROUND_SECS else "That isn't the length of this round. Start it again."
     if secs is not None and rsecs != int(secs):
         return None, "This bout is %d seconds a round. Record it again." % int(secs)
     raw = rnd.get("events")
@@ -96,9 +99,34 @@ def clean_round(rnd, secs=None, training=False):
         events.append([t, hand, typ, round(clamp(speed, 0.0, MAX_SPEED), 2)])
     events.sort(key=lambda e: e[0])
     out = {"device": device, "secs": rsecs, "events": events}
+    if device == "phone" and rnd.get("first") == "L":
+        out["first"] = "L"
+    if device == "phone" and lengths != ROUND_SECS and rnd.get("hand") in ("L", "R"):
+        out["hand"] = rnd["hand"]
     kept, report = referee(out)  # the fair-fight referee: only what a real recorder can produce is scored
     out["events"], out["ref"] = kept[:1200], report
+    guard = clean_guard(rnd.get("guard")) if device == "camera" else None
+    if guard:
+        out["guard"] = guard
     return out, None
+
+
+def clean_guard(g):
+    """What the camera saw of the hand that stayed home: {"L": [times seen, times low], "R": [...]}. "L" = the left
+    fist while the right one punched. Low = at least 0.8 hand lengths under where it was held at the start. It feeds the
+    coach's note only: never the score, the judges or the ref, and only the fighter sees it."""
+    if not isinstance(g, dict):
+        return None
+    out = {}
+    for h in ("L", "R"):
+        v = g.get(h)
+        try:
+            seen, low = int(v[0]), int(v[1])
+        except (TypeError, ValueError, IndexError, KeyError):
+            continue
+        if 0 <= low <= seen <= 600:
+            out[h] = [seen, low]
+    return out or None
 
 
 # ------------------------------------------------------------------------------------------------ the referee
@@ -184,6 +212,8 @@ def referee(rnd):
     gap = REF_PAD_GAP_MS if pads else REF_GAP_MS
     top = REF_PAD_MAX_SPEED if pads else REF_MAX_SPEED
     half, end = secs * 500, secs * 1000 + REF_BELL_SLACK_MS
+    first = "L" if rnd.get("first") == "L" else "R"  # the phone's first half (left-handers start with the left)
+    only = rnd.get("hand")                             # the phone in one fist all round
     last: dict = {"L": None, "R": None}
     tally = {k: [0, 0] for k in REF_ORDER}  # [punches, blocks]
     kept = []
@@ -192,7 +222,10 @@ def referee(rnd):
         why = None
         if t > end:
             why = "late"
-        elif device == "phone" and ((hand == "R" and t > half + REF_SWITCH_SLACK_MS) or (hand == "L" and t < half - REF_SWITCH_SLACK_MS)):
+        elif device == "phone" and only and hand != only:
+            why = "hand"
+        elif device == "phone" and not only and ((hand == first and t > half + REF_SWITCH_SLACK_MS)
+                                                 or (hand != first and t < half - REF_SWITCH_SLACK_MS)):
             why = "hand"
         elif speed > top:
             why = "speed"
@@ -235,6 +268,9 @@ def round_record(rnd):
         events, report = referee(rnd)
     stats, score = score_round(events, rnd["secs"])
     stats["ref"] = report
+    for k in ("first", "hand", "guard"):
+        if rnd.get(k):
+            stats[k] = rnd[k]
     flags = round_flags(stats, rnd["secs"], events) + (["under review"] if report.get("verdict") == "review" else [])
     return events, stats, score, flags
 

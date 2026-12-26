@@ -76,7 +76,12 @@ def active(u):
 def ring_name(u):
     if u is None:
         return "Someone"
-    return u["ring_name"] or C.name_of(u)
+    return u["ring_name"] or typed_name(u)
+
+
+def typed_name(u):
+    """The display name somebody typed, or a neutral one. Never made from the email address: strangers read this."""
+    return u["display_name"] or "A Subsudo fighter"
 
 
 def rating_of(u):
@@ -115,7 +120,7 @@ def fighter(u, me=None, belt_map=None):
     if u is None:
         return None
     rating, n = rating_of(u), u["ranked_fights"] or 0
-    return {"id": u.get_id(), "ring": ring_name(u), "name": C.name_of(u), "city": u["city"] or "", "country": u["country"] or "",
+    return {"id": u.get_id(), "ring": ring_name(u), "name": typed_name(u), "city": u["city"] or "", "country": u["country"] or "",
             "city_key": u["city_key"] or "", "stance": u["stance"] or "orthodox", "glove": u["glove"] or "oxblood",
             "bio": u["bio"] or "", "open": u["open_to_fights"] is not False, "rating": rating, "tier": B.tier(rating),
             "provisional": n < B.PROVISIONAL_FIGHTS, "fights": n, "points": int(u["points"] or 0),
@@ -141,7 +146,7 @@ def _positions(me, rows):
 @anvil.server.callable(require_user=True)
 def get_gym():
     """Everything the gym (home) page needs, in one call."""
-    from . import DemoData, Fights, HouseFights, Inbox
+    from . import DemoData, Fights, Gyms, HouseFights, Inbox, Training
     DemoData.ensure_loaded()
     me = C.require_user()
     HouseFights.welcome(me)
@@ -170,6 +175,8 @@ def get_gym():
             "suggested": [fighter(u, me, bm) for u in pool[:4]],
             "training": {"rounds": len(train), "best_score": max([r["score"] or 0 for r in train] or [0]),
                          "top_speed": max([(r["stats"] or {}).get("top_speed", 0) for r in train] or [0])},
+            "ladder": Training.ladder_view(me), "last_round": Training.last_round(me), "bag": Training.data(me).get("bag") or "black",
+            "bags": [{"key": k, "free": v} for k, v in Training.BAGS.items()], "extras": Training.extras(me), "gym": Gyms.gym_line(me),
             "unread": Inbox.unread(me)}
 
 
@@ -237,7 +244,7 @@ def get_fighter(fighter_id):
     for h in reversed(history):
         h["rating"] = r
         r -= h["delta"]
-    rounds = [x for x in app_tables.rounds.search(user=u) if not B.ref_review(x["stats"])]  # the ref's review rounds set no bests
+    rounds = [x for x in app_tables.rounds.search(user=u) if x["side"] in ("a", "b", "train") and not B.ref_review(x["stats"])]  # the ref's review rounds set no bests
     best = {"score": max([x["score"] or 0 for x in rounds] or [0]),
             "speed": max([(x["stats"] or {}).get("top_speed", 0) for x in rounds] or [0]),
             "punches": max([(x["stats"] or {}).get("punches", 0) for x in rounds] or [0]),
@@ -288,7 +295,7 @@ def find_fighters(query=None, scope="world", open_only=True):
         rows = [u for u in rows if me["city_key"] and u["city_key"] == me["city_key"]]
     if query:
         rows = [u for u in rows if query in ring_name(u).lower() or query in (u["city"] or "").lower()
-                or query in C.name_of(u).lower()]
+                or query in (u["display_name"] or "").lower()]
     if scope == "near":
         rows.sort(key=lambda u: abs(rating_of(u) - my_r))
     else:

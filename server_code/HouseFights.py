@@ -121,7 +121,7 @@ def admin_find_members(query):
     if len(query) < 2:
         return {"members": []}
     rows = [u for u in app_tables.users.search() if not u["is_demo"] and (query in (u["email"] or "").lower()
-            or query in F.ring_name(u).lower() or query in C.name_of(u).lower())]
+            or query in F.ring_name(u).lower() or query in (u["display_name"] or "").lower())]
     return {"members": [{"id": u.get_id(), "ring": F.ring_name(u), "email": u["email"], "city": u["city"] or ""} for u in rows[:20]]}
 
 

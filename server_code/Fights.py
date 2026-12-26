@@ -18,6 +18,7 @@ import anvil.tables.query as q
 
 from . import common as C
 from . import Boxing as B
+from . import Coach as K
 from . import Fighters as F
 from . import Inbox
 
@@ -48,7 +49,11 @@ def _side(f, side, me, detail):
            "level": B.HOUSE_LEVEL_NAMES.get(f["house_level"]) if (side == "a" and f["kind"] == "house") else None,
            "words": f[side + "_words"] or "", "recorded": r is not None, "device": r["device"] if r is not None else None}
     if r is not None and _reveal(f, side, me):
-        out["score"], out["stats"] = int(r["score"] or 0), r["stats"]
+        out["score"], out["stats"] = int(r["score"] or 0), dict(r["stats"] or {})
+        own = me is not None and user is not None and user == me
+        out["stats"].pop("guard", None)  # what the camera saw of the resting hand is for the fighter's own note only
+        if detail and own:
+            out["note"] = K.fix_note(r["events"], int(r["secs"] or 60), r["device"], r["stats"], user["stance"] or "orthodox")
         out["ref"] = ref_view(r, gym=out["house"] or bool(r["is_demo"]))
         if detail:
             out["events"] = r["events"] or []
@@ -439,7 +444,8 @@ def save_training(rnd):
     best = max([p["score"] or 0 for p in prev] or [0])
     mine = r["score"] if counts else 0
     return C.ok(score=r["score"], stats=st, points=pts, personal_best=mine > best and bool(prev), best=max(best, mine),
-                ref=ref_view(r), counts=counts, capped=counts and not pts)
+                ref=ref_view(r), counts=counts, capped=counts and not pts,
+                note=K.fix_note(r["events"], rnd["secs"], rnd["device"], st, me["stance"] or "orthodox"))
 
 
 # ------------------------------------------------------------------------------------------------ try a round (#try)
@@ -475,7 +481,8 @@ def try_round(rnd):
         verdict = "You'd beat the house at every level, Champion included. The world board is waiting."
     else:
         verdict = "You'd beat the house at %s level." % beaten[-1]
-    return C.ok(score=score, stats=stats, ref=stats["ref"], house=house, verdict=verdict, counts=counts,
+    return C.ok(note=K.fix_note(events, rnd["secs"], rnd["device"], stats, "southpaw" if rnd.get("first") == "L" else "orthodox"),
+                score=score, stats=stats, ref=stats["ref"], house=house, verdict=verdict, counts=counts,
                 device=rnd["device"], secs=rnd["secs"])
 
 

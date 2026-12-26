@@ -1,5 +1,113 @@
 allow_embedding: false
 db_schema:
+  combos:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: owner
+      target: users
+      type: link_single
+    - admin_ui: {order: 1, width: 200}
+      name: title
+      type: string
+    - admin_ui: {order: 2, width: 200}
+      name: note
+      type: string
+    - admin_ui: {order: 3, width: 200}
+      name: steps
+      type: simpleObject
+    - admin_ui: {order: 4, width: 200}
+      name: token
+      type: string
+    - admin_ui: {order: 5, width: 200}
+      name: created
+      type: datetime
+    indexes: []
+    server: full
+    title: Combinations
+  gyms:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: name
+      type: string
+    - admin_ui: {order: 1, width: 200}
+      name: owner
+      target: users
+      type: link_single
+    - admin_ui: {order: 2, width: 200}
+      name: code
+      type: string
+    - admin_ui: {order: 3, width: 200}
+      name: screen_key
+      type: string
+    - admin_ui: {order: 4, width: 200}
+      name: challenge
+      type: simpleObject
+    - admin_ui: {order: 5, width: 200}
+      name: paid
+      type: string
+    - admin_ui: {order: 6, width: 200}
+      name: created
+      type: datetime
+    indexes: []
+    server: full
+    title: Gyms
+  gym_members:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: gym
+      target: gyms
+      type: link_single
+    - admin_ui: {order: 1, width: 200}
+      name: user
+      target: users
+      type: link_single
+    - admin_ui: {order: 2, width: 200}
+      name: shown
+      type: bool
+    - admin_ui: {order: 3, width: 200}
+      name: screen_name
+      type: string
+    - admin_ui: {order: 4, width: 200}
+      name: joined
+      type: datetime
+    indexes: []
+    server: full
+    title: Gym members
+  gym_rounds:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: gym
+      target: gyms
+      type: link_single
+    - admin_ui: {order: 1, width: 200}
+      name: user
+      target: users
+      type: link_single
+    - admin_ui: {order: 2, width: 200}
+      name: week
+      type: string
+    - admin_ui: {order: 3, width: 200}
+      name: ch
+      type: string
+    - admin_ui: {order: 4, width: 200}
+      name: score
+      type: number
+    - admin_ui: {order: 5, width: 200}
+      name: device
+      type: string
+    - admin_ui: {order: 6, width: 200}
+      name: detail
+      type: string
+    - admin_ui: {order: 7, width: 200}
+      name: created
+      type: datetime
+    indexes: []
+    server: full
+    title: Gym rounds
   lifetime_purchases:
     client: none
     columns:
@@ -759,6 +867,10 @@ db_schema:
       client_hidden: false
       name: hurt_kind
       type: string
+    - admin_ui: {order: 38, width: 200}
+      client_hidden: false
+      name: training
+      type: simpleObject
     indexes: []
     server: full
     title: Users

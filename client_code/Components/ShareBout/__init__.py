@@ -50,7 +50,7 @@ class ShareBout(ShareBoutTemplate):
         self._draw()
 
     def _late(self):
-        if not self._shown and window.document.body.contains(self.dom_nodes["thumb"]):
+        if not self._shown and self.dom_nodes["thumb"].isConnected:
             self._shown = True
             self._draw()
 

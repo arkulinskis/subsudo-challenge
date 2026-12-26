@@ -9,6 +9,7 @@ remove() deletes exactly what load() added (members' own rows stay).
 import datetime as dt
 import random
 
+import anvil.tables as tables
 from anvil.tables import app_tables
 
 from . import common as C
@@ -66,8 +67,21 @@ def state():
 
 def ensure_loaded():
     """Call from the app's main data callables: loads the demo once, unless an admin removed it."""
-    if state() == "never":
-        load()
+    if state() == "never" and _claim():
+        try:
+            load()
+        except Exception:
+            C.set_setting("demo", "never")  # the next visit tries again
+            raise
+
+
+@tables.in_transaction
+def _claim():
+    """Two first visits at the same moment must not load the examples twice: only one of them gets a True."""
+    if state() != "never":
+        return False
+    C.set_setting("demo", "loading")
+    return True
 
 
 def _look(name, rng):

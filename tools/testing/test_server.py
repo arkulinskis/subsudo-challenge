@@ -353,6 +353,7 @@ assert older is None or older["level"] < fresh["level"], "bruises fade"
 ana["hurt_at"] = now - dt.timedelta(hours=25)
 assert FI.fighter(ana, ana)["hurt"] is None, "healed after 24 hours"
 ana.update(hurt_level=0, hurt_at=None, hurt_kind="")
+bob.update(hurt_level=0, hurt_at=None, hurt_kind="")  # a face that is already at the maximum can't get worse
 before = FI.hurt_level_at(bob, now)
 as_user(ana)
 kb = ok(call("create_challenge", bob.get_id(), rnd("champ", seed=95)))["bout"]
@@ -400,7 +401,253 @@ assert call("admin_fight_log", "hammer")["fights"]
 ov = call("admin_overview")
 assert ov["fights"] > 40 and "rounds" in ov
 
+# ---------------------------------------------------------------------------------- the coach's brain (Coach.py)
+Co, Tr, Gy = M["Coach"], M["Training"], M["Gyms"]
+
+
+def mirrored(events):
+    return [[e[0], "L" if e[1] == "R" else "R"] + list(e[2:]) for e in events]
+
+
+# left-handed mode is worth exactly the same: a mirrored log gets the same score, ref report, judges and script marks
+for sd in range(12):
+    for dev in ("phone", "camera"):
+        base = Bx.house_round("pro", 60, seed="m%d" % sd, device=dev)
+        r1, e1 = Bx.clean_round(base)
+        r2, e2 = Bx.clean_round(dict(base, events=mirrored(base["events"]), first="L"))
+        assert not e1 and not e2 and mirrored(r1["events"]) == r2["events"] and r1["ref"] == r2["ref"], "the ref mirrors"
+        s1, p1 = Bx.score_round(r1["events"], 60)
+        s2, p2 = Bx.score_round(r2["events"], 60)
+        assert p1 == p2 and s1["power"] == s2["power"] and s1["combos"] == s2["combos"] and Bx.judge(s1, s2, p1, p2)["winner"] == "draw"
+assert Bx.clean_round(dict(Bx.house_round("pro", 60, seed="z", device="phone"), first="L"))[0]["ref"]["verdict"] == "review", (
+    "a right-first log can't be passed off as a left-handed one")
+
+import random as _rnd  # noqa: E402
+
+
+def answer(script, lead="L", seed=1, hold=None, jitter=45, late=120):
+    """An honest attempt at a script, with a human's timing."""
+    g = _rnd.Random(seed)
+    out = []
+    for it in script["items"]:
+        o = g.gauss(late, 90)
+        for t0, h, ty in Co.expected(it["moves"], it["at"], lead):
+            if hold and h not in (None, hold):
+                continue
+            out.append([int(t0 + o + g.gauss(0, jitter)), h or hold or "L", ty, round(g.uniform(3, 8), 2)])
+    return sorted(out)
+
+
+sc1 = Co.called_script("club", 60, "seed")
+assert sc1 == Co.called_script("club", 60, "seed") and sc1 != Co.called_script("club", 60, "other")
+for lv in Co.LEVEL_ORDER:
+    s0 = Co.called_script(lv, Co.LEVELS[lv]["secs"], "x")
+    assert all(i["go"] >= i["t"] + Co.call_ms(i["moves"]) + 380 for i in s0["items"]), "every call ends before its first punch"
+    assert all(b["t"] >= a["at"][-1] + 900 for a, b in zip(s0["items"], s0["items"][1:])), "and never talks over the last one"
+    good = Co.score_script(s0, answer(s0, seed=lv))
+    assert good["score"] >= 85 and not good["robot"], (lv, good)
+    left = Co.score_script(s0, mirrored(answer(s0, seed=lv)), "R")
+    assert left == good, "a southpaw is scored exactly alike"
+assert Co.score_script(sc1, [])["score"] == 0
+flail = [[i * 340, "LR"[i % 2], "s", 6.0] for i in range(176)]
+assert Co.score_script(sc1, flail)["score"] < 35, "throwing everything isn't an answer"
+one = answer(sc1, hold="R")
+assert Co.score_script(sc1, one, "L", "R")["score"] >= 80, "the phone is asked only for the hand that holds it"
+perfect = [[t0, h or "L", ty, 5.0 + (t0 % 7) / 10.0] for it in sc1["items"] for t0, h, ty in Co.expected(it["moves"], it["at"], "L")]
+assert Co.score_script(sc1, perfect)["robot"], "nobody is that exact"
+steps = [[0, "1"], [420, "2"], [900, "3"]]
+cs = Co.combo_script(steps, 30)
+assert len(cs["items"]) >= 5 and cs["items"][0]["say"] and not cs["items"][-1]["say"]
+wrong = answer(cs)
+swapped = [[e[0], e[1], {"s": "h", "h": "s", "u": "u", "b": "b"}[e[2]], e[3]] for e in mirrored(wrong)]
+assert Co.score_script(cs, swapped)["order"] < Co.score_script(cs, wrong)["order"], "the wrong order costs"
+slow = []
+for it in cs["items"]:
+    slow += [[it["go"] + int((a - it["go"]) * 1.7) + 60, h or "L", ty, 5.0] for a, h, ty in Co.expected(it["moves"], it["at"], "L")]
+assert Co.score_script(cs, slow)["rhythm"] < 60 < Co.score_script(cs, wrong)["rhythm"] and Co.score_script(cs, slow)["order"] == 100
+assert Co.clean_steps([[0, "1"], [100, "1"]])[1], "one fist can't be that quick"
+assert Co.clean_steps([[0, "1"], [500, "x"]])[1] and Co.clean_steps([[0, "1"]])[1] and Co.clean_steps("nope")[1]
+assert Co.steps_from_events([[1000, "R", "s", 5], [1400, "L", "s", 5]], "R") == [[0, "1"], [400, "2"]], "a southpaw's jab is the right hand"
+
+# what to fix next: only from what was measured
+P = lambda n, hand="LR", typ="s", gap=500, t0=500: [[t0 + i * gap, hand[i % len(hand)], typ[i % len(typ)], 5.0] for i in range(n)]
+assert Co.fix_note(P(5), 30, "phone")["key"] == "thin"
+assert Co.fix_note(P(40, "LLLLLLLLR", "sshsb"), 20, "camera")["key"] == "balance"
+g1 = Co.fix_note(P(40, "LR", "shsub"), 20, "camera", {"guard": {"R": [18, 12]}})
+assert g1["key"] == "guard" and "right" in g1["title"] and "12 of the 18" in g1["why"]
+assert Co.fix_note(P(40, "LR", "shsub"), 20, "phone", {"guard": {"R": [18, 12]}})["key"] != "guard", "the phone can't see a guard"
+assert Co.fix_note([[int(300 + i * 250), "LR"[i % 2], "shsub"[i % 5], 5.0] for i in range(60)] + P(8, "LR", "shb", 2500, 20000), 60, "camera")["key"] == "fade"
+for lvl in ("rookie", "club", "pro", "champ"):
+    for sd in range(8):
+        nt = Co.fix_note(Bx.house_round(lvl, 60, seed=sd)["events"], 60, "camera")
+        assert nt["title"] and not any(w in json.dumps(nt).lower() for w in ("feet", "foot", "hips", "chin", "wrist", "elbow")), "never about what nobody measured"
+
+# ---------------------------------------------------------------------------------- training: tickets, saving, no effect on ranks
+def rewind(seconds):
+    """The bell has rung: move the ticket's start back instead of waiting."""
+    t = dict(anvil.server.session["script"])
+    t["at"] = (dt.datetime.fromisoformat(t["at"]) - dt.timedelta(seconds=seconds)).isoformat()
+    anvil.server.session["script"] = t
+
+
+def frozen(u):
+    return {k: u[k] for k in ("rating", "points", "wins", "losses", "draws", "kos", "ranked_fights", "best_speed", "total_punches", "last_fight")}
+
+
+as_user(None)
+for fn, args in [("called_start", ({},)), ("get_called", ()), ("get_training", ()), ("then_now", ()), ("save_combo", ("a", "", [])), ("ladder_done", ("1-1",)),
+                 ("set_stance", ("southpaw",)), ("set_bag", ("black",)), ("create_gym", ("X",)), ("gym_start", ()), ("get_my_gym", ()), ("gym_checkout", ())]:
+    assert denied(fn, *args), fn
+as_user(bob)
+was, wasbest = frozen(bob), ok(call("get_fighter", bob.get_id()))["best"]
+st1 = ok(call("called_start", {"level": "rookie"}))
+bad(call("script_save", st1["ticket"], {"device": "camera", "secs": 60, "events": answer(st1)}), "faster than the clock")
+rewind(65)
+bad(call("script_save", "another", {"device": "camera", "secs": 60, "events": []}))
+res = ok(call("script_save", st1["ticket"], {"device": "camera", "secs": 60, "events": answer(st1), "guard": {"L": [9, 1], "R": [9, 8], "x": 1}}))
+assert res["script"]["score"] >= 80 and res["saved"] and res["counts"] and res["note"]["key"] == "guard"
+bad(call("script_save", st1["ticket"], {"device": "camera", "secs": 60, "events": answer(st1)}), "a ticket is good for one round")
+st1 = ok(call("called_start", {"level": "club"}))
+rewind(125)
+bad(call("script_save", st1["ticket"], {"device": "phone", "secs": 120, "events": answer(st1, hold="L")}), "which fist?")
+res = ok(call("script_save", st1["ticket"], {"device": "phone", "secs": 120, "hand": "L", "events": answer(st1)}))
+assert res["ref"]["verdict"] in ("adjusted", "review"), "the fist without the phone can't have been measured"
+assert frozen(bob) == was and ok(call("get_fighter", bob.get_id()))["best"] == wasbest, "training rounds move no rank, record, points or best"
+assert [x for x in ok(call("get_called"))["levels"] if x["key"] == "rookie"][0]["best"] >= 80
+bad(call("called_start", {"workout": "nope"}))
+
+# combinations
+bad(call("save_combo", "x", "", steps))
+c1 = ok(call("save_combo", "Bob's one two three", "Hands home at the end.", steps))["combo"]
+rec = {"device": "camera", "secs": 10, "events": [[2000, "L", "s", 5], [2450, "R", "s", 5], [2900, "L", "h", 5]]}
+assert ok(call("combo_read", rec, "orthodox"))["steps"] == [[0, "1"], [450, "2"], [900, "3"]]
+assert ok(call("combo_read", dict(rec, events=mirrored(rec["events"])), "southpaw"))["steps"] == [[0, "1"], [450, "2"], [900, "3"]]
+bad(call("combo_read", dict(rec, device="phone")))
+as_user(None)
+assert ok(call("get_combo", c1["token"]))["combo"]["title"] == c1["title"] and "@" not in json.dumps(call("get_combo", c1["token"]))
+st2 = ok(call("combo_start", c1["token"], "slow", 30))
+rewind(32)
+res = ok(call("script_save", st2["ticket"], {"device": "camera", "secs": 30, "events": answer(st2)}))
+assert res["saved"] is False and res["script"]["score"] >= 80 and not T.rounds.search(side="combo"), "a guest's attempt is scored, not stored"
+bad(call("get_combo", "nothing-here"))
+as_user(ana)
+bad(call("delete_combo", c1["id"]), "not yours")
+
+# the ladder
+assert len(Co.LADDER) == 6 and len(Co.LADDER_KEYS) == 18
+for k in Co.LADDER_KEYS:
+    d9 = Co.ladder_day(k)[2]
+    assert len(d9["cues"]) == 3 and d9["title"] and (d9["kind"] == "hold" or (d9["secs"] in Co.SCRIPT_SECS and all(m in Co.MOVES for x in d9["combos"] for m in x)))
+lad = ok(call("get_ladder"))
+assert lad["state"]["next"] == "1-1" and not lad["state"]["rest"]
+assert ok(call("ladder_done", "1-1"))["state"]["rest"], "the next session waits for a night's sleep"
+bad(call("ladder_done", "9-9"))
+bad(call("ladder_start", "1-1"), "nothing is counted in week one")
+st3 = ok(call("ladder_start", "2-1"))
+assert all(i["moves"] == "1" for i in st3["items"])
+
+# then and now
+tn = ok(call("then_now"))
+assert tn["pair"] is None or (tn["pair"]["a"]["device"], tn["pair"]["a"]["secs"]) == (tn["pair"]["b"]["device"], tn["pair"]["b"]["secs"])
+for sd, back in ((301, 40), (302, 3)):
+    ok(call("save_training", Bx.house_round("club", 30, seed=sd, device="camera")))
+    T.rounds.search(user=ana, side="train", device="camera")[-1]["created"] = now - dt.timedelta(days=back)
+tn = ok(call("then_now"))
+assert tn["pair"]["a"]["at"] < tn["pair"]["b"]["at"] and tn["pair"]["a"]["events"]
+bad(call("then_now", tn["rounds"][0]["id"], tn["rounds"][0]["id"]))
+ok(call("set_stance", "southpaw"))
+assert call("get_me")["stance"] == "southpaw"
+bad(call("set_bag", "pink"))
+assert ok(call("set_bag", "yellow")) and call("get_gym")["bag"] == "yellow"
+
+# ---------------------------------------------------------------------------------- the gym and its screen
+as_user(bob)
+gv = ok(call("create_gym", "Corner Street Boxing"))
+code, skey = gv["coach"]["code"], gv["coach"]["screen_key"]
+bad(call("create_gym", "Another"))
+as_user(ana)
+bad(call("join_gym", "WRONG1"))
+bad(call("join_gym", code, True, "ana@example.com"), "an email address isn't a ring name")
+assert ok(call("join_gym", code.lower()))["gym"]["shown"] is False, "nobody is shown without saying yes"
+for fn, args in [("renew_gym_link", ("screen",)), ("set_gym_challenge", ({"kind": "round"},)), ("close_gym", ()), ("remove_gym_member", ("x",))]:
+    assert denied(fn, *args), fn
+
+
+def gym_round(seed, verdict=None, **kw):
+    s = ok(call("gym_start"))
+    rewind(s["secs"] + 5)
+    ev = answer(s, lead=s["lead"], seed=seed) if s["items"] else Bx.house_round("pro", s["secs"], seed=seed, device="camera")["events"]
+    return call("gym_save", s["ticket"], dict({"device": "camera", "secs": s["secs"], "events": ev}, **kw))
+
+
+before_ana = frozen(ana)
+r5 = ok(gym_round(5))
+assert r5["gym"]["best"] == r5["value"] > 0 and frozen(ana) == before_ana
+as_user(None)
+scr = ok(call("gym_screen", skey))
+assert scr["rows"] == [] and scr["rounds"] == 0 and "Hammer" not in json.dumps(scr), "nothing about a member who hasn't agreed, not even a count"
+as_user(ana)
+ok(call("set_gym_me", True, "South Paw Ana"))
+bad(gym_round(6, device="pads"), "taps don't go on the wall")
+fake = [[i * 77, "LR"[i % 2], "s", 14.0] for i in range(700)]
+ok(gym_round(7, events=fake))
+metro = [[500 + i * 400, "LR"[i % 2], "s", 6.0 + (i % 9) / 10.0] for i in range(140)]
+assert ok(gym_round(8, events=metro))["counts"] is False
+as_user(None)
+scr = ok(call("gym_screen", skey))
+assert [x["name"] for x in scr["rows"]] == ["South Paw Ana"] and scr["rows"][0]["score"] == r5["value"] and scr["rounds"] == 1, "faked rounds never reach the wall"
+assert "@" not in json.dumps(scr) and "email" not in json.dumps(scr) and bob["email"] not in json.dumps(scr)
+bad(call("gym_screen", "x" * 24))
+as_user(bob)
+ok(call("set_gym_challenge", {"kind": "combo", "combo": c1["id"]}))
+bad(call("delete_combo", c1["id"]), "it is this week's challenge")
+as_user(ana)
+r6 = ok(gym_round(9))
+assert 60 < r6["value"] <= 100 and r6["gym"]["challenge"]["kind"] == "combo"
+exact = ok(call("gym_start"))
+rewind(35)
+bot = [[t0, h or "L", ty, 5.0 + (t0 % 7) / 10.0] for it in exact["items"] for t0, h, ty in Co.expected(it["moves"], it["at"], exact["lead"])]
+rb = ok(call("gym_save", exact["ticket"], {"device": "camera", "secs": 30, "events": bot}))
+assert rb["counts"] is False or rb["script"]["calls"] < 8
+as_user(bob)
+new = ok(call("renew_gym_link", "screen"))["coach"]["screen_key"]
+bad(call("gym_screen", skey), "the old link goes dark")
+ok(call("gym_screen", new))
+# the licence: with a key set, the free gym has eight places and the plain round
+anvil.secrets.SECRETS["stripe_secret_key"] = "sk_test_x"
+assert ok(call("get_my_gym"))["gym"]["challenge"]["kind"] == "round", "without the licence the wall falls back to the free challenge"
+bad(call("set_gym_challenge", {"kind": "called", "level": "club"}))
+ok(call("set_gym_challenge", {"kind": "round", "secs": 60}))
+bad(call("save_workout", {"name": "Mine", "secs": 60, "rounds": 2, "rest_s": 60, "combos": ["12"]}))
+bad(call("set_bag", "gold"))
+extra_people = [person("g%d@example.com" % i, "Guest %d" % i) for i in range(7)]
+for i, u in enumerate(extra_people):
+    as_user(u)
+    (ok if i < 6 else bad)(call("join_gym", code, True, ""))
+as_user(ana)
+assert len(ok(call("then_now"))["rounds"]) >= 2 and ok(call("get_called")) and ok(call("get_ladder")), "what was free stays free"
+bad(call("then_now", tn["rounds"][0]["id"], tn["rounds"][-1]["id"]), "any two rounds are an extra")
+T.lifetime_purchases.add_row(user=bob, email="bob@example.com", status="paid", amount=14900, currency="USD", session="cs_test_gym", created=now, updated=now)
+T.gyms.search(owner=bob)[0]["paid"] = "cs_test_gym"
+as_user(extra_people[6])
+ok(call("join_gym", code, False, ""))
+del anvil.secrets.SECRETS["stripe_secret_key"]
+as_user(bob)
+own = ok(call("save_workout", {"name": "Mine", "level": "club", "secs": 60, "rounds": 2, "rest_s": 60, "combos": ["1 2", "zz", "123"]}))["workouts"][0]
+assert own["combos"] == ["12", "123"]
+assert {i["moves"] for i in ok(call("called_start", {"workout": own["id"]}))["items"]} <= {"12", "123"}
+as_user(ana)
+ok(call("leave_gym"))
+as_user(bob)
+gone = [m for m in ok(call("get_my_gym"))["coach"]["members"] if m["name"] == "The Hammer"]
+assert not gone
+ok(call("close_gym"))
+assert not T.gym_members.search() and not T.gym_rounds.search() and not T.gyms.search()
+nobody = person("secret.person@example.com")
+assert "secret" not in json.dumps(M["Fighters"].fighter(nobody)).lower(), "a name is never made from an email address"
+
 # ---------------------------------------------------------------------------------- demo data: remove keeps members' data
+as_user(admin)
 ana_points = ana["points"]
 ok(call("demo_remove"))
 assert M["DemoData"].state() == "removed" and not T.users.search(is_demo=True) and not T.fights.search(is_demo=True)
@@ -425,7 +672,8 @@ if "legal_server" in M:
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
 PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept", "get_fighter", "list_cities", "get_rankings",
-          "get_invite", "answer_invite", "avatar_parts", "try_round", "get_public_bout", "lifetime_status", "lifetime_confirm",}
+          "get_invite", "answer_invite", "avatar_parts", "try_round", "get_public_bout", "lifetime_status", "lifetime_confirm",
+          "combo_start", "script_save", "get_combo", "peek_gym", "gym_screen"}
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
         continue
