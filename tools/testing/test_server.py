@@ -472,6 +472,23 @@ assert Co.steps_from_events([[1000, "R", "s", 5], [1400, "L", "s", 5]], "R") == 
 # what to fix next: only from what was measured
 P = lambda n, hand="LR", typ="s", gap=500, t0=500: [[t0 + i * gap, hand[i % len(hand)], typ[i % len(typ)], 5.0] for i in range(n)]
 assert Co.fix_note(P(5), 30, "phone")["key"] == "thin"
+# a round with calls gets a note about the calls, never "throw longer combinations" when two were asked for
+_sc = Co.called_script("rookie", 60, "n1")
+def _ans(late=70, drop=lambda i: False, extra=0, squeeze=1.0):
+    ev = []
+    for i, it in enumerate(_sc["items"]):
+        if drop(i):
+            continue
+        for k, (t, h, ty) in enumerate(Co.expected(it["moves"], it["at"], "L")):
+            ev.append([int(it["at"][0] + (t - it["at"][0]) * squeeze + late + (i * 7) % 23), h or "L", ty, 5.0])
+        for x in range(extra):
+            ev.append([it["at"][-1] + 500 + 350 * x, "R", "s", 5.0])
+    return sorted(ev)
+def _key(ev):
+    return Co.fix_note(ev, 60, "camera", {"script": Co.score_script(_sc, ev, "L")})["key"]
+assert _key(_ans()) == "good", _key(_ans())
+assert _key(_ans(drop=lambda i: i % 2)) == "missed" and _key(_ans(late=1100)) in ("late", "missed", "partly")
+assert _key(_ans(extra=2)) in ("extra", "partly", "missed") and _key([]) == "thin"
 assert Co.fix_note(P(40, "LLLLLLLLR", "sshsb"), 20, "camera")["key"] == "balance"
 g1 = Co.fix_note(P(40, "LR", "shsub"), 20, "camera", {"guard": {"R": [18, 12]}})
 assert g1["key"] == "guard" and "right" in g1["title"] and "12 of the 18" in g1["why"]
@@ -481,6 +498,24 @@ for lvl in ("rookie", "club", "pro", "champ"):
     for sd in range(8):
         nt = Co.fix_note(Bx.house_round(lvl, 60, seed=sd)["events"], 60, "camera")
         assert nt["title"] and not any(w in json.dumps(nt).lower() for w in ("feet", "foot", "hips", "chin", "wrist", "elbow")), "never about what nobody measured"
+
+# ---------------------------------------------------------------------------------- the pages say what the rules do
+import re as _re  # noqa: E402
+
+page = _re.sub(r"<[^>]+>", " ", (PROJECT / "client_code/Pages/Fair/form_template.html").read_text(encoding="utf-8"))
+page = _re.sub(r"\s+", " ", page)
+assert Bx.TYPE_PTS == {"s": 1.0, "h": 1.2, "u": 1.3} and "1, 1.2 and 1.3 points" in page
+assert Bx.REF_GAP_MS == 280 and "0.28 seconds" in page and Bx.REF_MAX_SPEED == 13.0 and "over 13 m/s" in page
+assert Bx.COMBO_GAP_MS == 700 and "within 0.7 seconds" in page and Bx.score_round([], 30)[1] == 0
+bl = Bx.score_round([[i * 500, "L", "b", 3] for i in range(30)], 30)[1]
+assert bl == 60 and "0.6 points" in page and "ten are always allowed" in page
+flat = [[i * 1000, "LR"[i % 2], "s", 5.0] for i in range(12)]
+assert Bx.score_round(flat, 30)[1] == 132 and "10% on top" in page and "a quarter of at least eight punches" in page
+landing = (PROJECT / "client_code/Pages/Landing/__init__.py").read_text(encoding="utf-8")
+assert "GYM_PRICE = %d " % M["lifetime_config"].GYM_PRICE in landing
+js = (PROJECT / "theme/assets/ss-train.js").read_text(encoding="utf-8")
+for k, ms in Co.CLIP_MS.items():
+    assert _re.search(r"['{ ,]%s'?: %d\b" % (k, ms), js), "the browser and the server agree how long a call takes: " + k
 
 # ---------------------------------------------------------------------------------- training: tickets, saving, no effect on ranks
 def rewind(seconds):

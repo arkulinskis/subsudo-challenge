@@ -135,7 +135,7 @@
     var calm = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches; };
     var col = {};
     function colours() {
-      var cs = getComputedStyle(host), v = function (n, f) { return cs.getPropertyValue(n).trim() || f; };
+      var cs = getComputedStyle(document.documentElement), v = function (n, f) { return cs.getPropertyValue(n).trim() || f; };
       var dark = opts.dark;
       col = { line: dark ? '#FFFFFF' : v('--c-ink', '#000'), skin: dark ? '#C9C9C9' : v('--sg-skin', '#C9C9C9'), far: dark ? '#8C8C8C' : v('--sg-skin-far', '#A6A6A6'),
         kit: dark ? '#2B2B2B' : v('--sg-kit', '#1A1A1A'), lead: '#FFE500', rear: '#FF3B30', floor: dark ? 'rgba(255,255,255,.22)' : v('--sg-floor', 'rgba(0,0,0,.14)') };

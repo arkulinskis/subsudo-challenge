@@ -238,7 +238,7 @@
           .concat(['Forward is a punch, up and forward an uppercut, a fast turn a hook, straight up or down a block.']),
         camera: ['Laptop at chest height, light in front of you. Step back until both fists are in the picture.', 'Hold your guard until the bell. That is also where the camera checks how high your hands stay.',
           'Punch towards the screen. Up and forward is an uppercut, across is a hook, straight up or down is a block.', 'The video stays on your device. Only the punch log is sent.'],
-        pads: ['Tap the pads, or use the keys: F jab, J cross, D lead hook, K rear hook, U uppercut, Space block.'],
+        pads: ['Tap the pads, or use the keys: F jab, J cross, D lead hook, K rear hook, ' + (script || secs <= 10 ? 'E lead uppercut, U rear uppercut' : 'U uppercut') + ', Space block.'],
         listen: ['Put your phone or laptop where you can hear it. Answer every call. Nothing is measured, scored or sent.']
       }[device];
       return '<ol class="rc-how">' + steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol><p class="sg-small"><a href="#fair">How rounds are counted and scored</a></p>';
@@ -534,6 +534,8 @@
     function runPads() {
       var ld = lead, rr = ld === 'L' ? 'R' : 'L';   // F is always the jab, whichever hand leads
       var keys = [['F', ld, 's', 'Jab'], ['J', rr, 's', 'Cross'], ['U', rr, 'u', 'Uppercut'], ['D', ld, 'h', 'Lead hook'], ['K', rr, 'h', 'Rear hook'], [' ', ld, 'b', 'Block']];
+      // calls ask for both uppercuts, so a called round has a pad for each: lead hand left, rear hand right, block below
+      if (script || secs <= 10) keys = [keys[0], keys[1], keys[3], keys[4], ['E', ld, 'u', 'Lead uppercut'], ['U', rr, 'u', 'Rear uppercut'], keys[5]];
       var el = liveView('<div class="rc-pads">' + keys.map(function (k, i) {
         return '<button type="button" data-pad="' + i + '" class="' + (k[2] === 'b' ? 'blk' : '') + '">' + k[3] + '<small>' + (k[0] === ' ' ? 'Space' : k[0]) + '</small></button>';
       }).join('') + '</div>');

@@ -25,9 +25,9 @@ LEVELS: dict = {
     "club": {"name": "Club", "secs": 120, "rest_s": 60, "rounds": 3, "react": 750, "step": 560, "rest": 1700,
              "line": "Two or three punches, hooks join in.", "combos": ["12", "112", "123", "23", "12b", "13"]},
     "pro": {"name": "Pro", "secs": 180, "rest_s": 60, "rounds": 3, "react": 550, "step": 460, "rest": 1300,
-            "line": "Three or four punches, uppercuts too. Real 3 x 3 minutes.", "combos": ["123", "1232", "125", "b23", "1123", "263"]},
+            "line": "Three or four punches, uppercuts too.", "combos": ["123", "1232", "125", "b23", "1123", "263"]},
     "champ": {"name": "Champion", "secs": 180, "rest_s": 60, "rounds": 3, "react": 400, "step": 390, "rest": 950,
-              "line": "Four or five punches, short breaths. Real 3 x 3 minutes.", "combos": ["1232", "12b2", "1256", "12363", "6323", "b1232"]},
+              "line": "Four or five punches, short breaths.", "combos": ["1232", "12b2", "1256", "12363", "6323", "b1232"]},
 }
 LEVEL_ORDER = ("rookie", "club", "pro", "champ")
 SCRIPT_SECS = (30, 45, 60, 90, 120, 180)
@@ -219,6 +219,47 @@ THIN = {"key": "thin", "title": "Too little to go on", "text": "Fewer than 12 pu
         "why": "", "drill": ""}
 
 
+def script_note(s, found, thrown):
+    """One note for a round that had calls: from the comparison with the calls, never from what a free round should have."""
+    calls, items = int(s.get("calls") or 0), list(s.get("items") or [])
+    miss, part = items.count("miss"), items.count("part")
+
+    def add(weight, key, title, text, why, drill):
+        found.append((weight, {"key": key, "title": title, "text": text, "why": why, "drill": drill}))
+
+    if calls < 3 or not thrown:
+        return dict(THIN, text="Hardly anything was counted, so there is no note.")
+    if miss >= max(2, calls * 0.25):
+        half = calls // 2
+        later = miss >= 3 and items[half:].count("miss") >= 0.75 * miss
+        add(2.5 + miss / float(calls), "missed", "Save something for the end" if later else "Catch every call",
+            "You missed %d of %d calls%s." % (miss, calls, ", most of them in the second half" if later else ""),
+            "A call counts as missed when less than half of it came back in order.",
+            "Next round: set the speed to Easy, under Voice and speed.")
+    if thrown > 1.25 * max(1, s["asked"]) and thrown - s["asked"] >= 4:
+        add(2.4, "extra", "Only what was called", "You threw %d punches and blocks, the calls asked for %d." % (thrown, s["asked"]),
+            "An extra punch costs as much as a missing one.", "Next round: after the last punch, hands home and wait.")
+    if part >= max(2, calls * 0.3):
+        add(2.0 + part / float(calls), "partly", "Right order, right hand", "%d of %d calls came back only partly right." % (part, calls),
+            "Another hand or another punch than called. The sensors take a loose straight for a hook now and then, so not every one is yours.",
+            "Next round: go slower and finish each punch before the next.")
+    if s["on_time"] < 70:
+        add(1.9, "late", "Start on the call", "%d%% of your answers started on time." % s["on_time"],
+            "On time is from half a second before to 0.9 seconds after the moment the call asks for.", "Next round: hands up while the voice talks, go when it stops.")
+    tempo = s.get("tempo")
+    if tempo and tempo < 0.8:
+        add(1.7, "rush", "Don't rush the combination", "Your punches came %d%% closer together than the call asked." % round((1 - tempo) * 100),
+            "Rhythm and timing make 30 of the 100 points.", "Next round: let each hand come home before the other leaves.")
+    elif tempo and tempo > 1.25:
+        add(1.7, "slow", "Close the gaps", "Your punches came %d%% further apart than the call asked." % round((tempo - 1) * 100),
+            "Rhythm and timing make 30 of the 100 points.", "Next round: send the second hand as the first comes home.")
+    if not found:
+        return {"key": "good", "title": "Nothing to fix here", "text": "The calls came back in order and on time.",
+                "why": "%d of %d calls clean." % (items.count("hit"), calls), "drill": "Next round: one level up, or a longer combination."}
+    found.sort(key=lambda x: -x[0])
+    return found[0][1]
+
+
 def fix_note(events, secs, device, stats=None, stance="orthodox"):
     """One note for one round, from what was really measured: which hand, which punch, when, how fast, and (camera only)
     how high the resting fist was. Feet, hips, chin, elbows and wrists aren't measured, so they are never mentioned.
@@ -228,7 +269,8 @@ def fix_note(events, secs, device, stats=None, stance="orthodox"):
     p = [e for e in events if e[2] != "b"]
     blocks = len(events) - len(p)
     n = len(p)
-    if n < 12 or not secs:
+    script = stats.get("script")
+    if not script and (n < 12 or not secs):
         return dict(THIN)
     lead = lead_hand(stance)
     side = {"L": "left", "R": "right"}
@@ -245,6 +287,8 @@ def fix_note(events, secs, device, stats=None, stance="orthodox"):
                 "When your %s hand punches, the %s one sinks." % (side["L" if h == "R" else "R"], side[h]),
                 "Low in %d of the %d punches where the camera saw it, compared with where you held it at the start." % (low, seen),
                 "Next round: touch your cheek with the resting glove on every punch.")
+    if script:
+        return script_note(script, found, len(events))
     left = len([e for e in p if e[1] == "L"])
     weak = "L" if left <= n - left else "R"
     share = min(left, n - left) / float(n)

@@ -74,7 +74,7 @@ class Screen(ScreenTemplate):
             self.off_text.text = "No connection yet. It tries again by itself."
             return
         s = int((window.Date.now() - self._last) / 1000)
-        t = window.Date.new(self._last).toLocaleTimeString([], {"hour": "2-digit", "minute": "2-digit"})
+        t = anvil.js.new(window.Date, self._last).toLocaleTimeString([], {"hour": "2-digit", "minute": "2-digit"})
         self.at.text = "Updated %s" % t if s < 60 else "No connection. Last update %s" % t
 
     def _tick(self, *args):
