@@ -883,6 +883,7 @@ native_deps:
   head_html: |
     <link rel="stylesheet" href="_/theme/nd.css?v=5bbedab50d">
     <script defer src="_/theme/nd-stage.js?v=e8e42a9000"></script>
+    <script defer src="_/theme/ss-bag.js?v=e3038faad3"></script>
     <script src="_/theme/legal-kit.js?v=eb0df7473f"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/subsudo.json and run seo.py, not here) -->
     <link rel="canonical" href="https://subsudo.com/">
@@ -943,9 +944,11 @@ native_deps:
     <link rel="stylesheet" href="_/theme/app.css?v=cc1e0b823c">
     <script src="_/theme/app-kit.js?v=c1b7e40873"></script>
     <script src="_/theme/ark-music.js?v=4ee0f1e082"></script>
-    <script src="_/theme/ss-core.js?v=da05847d9c"></script>
+    <script src="_/theme/ss-core.js?v=8aa023959c"></script>
     <script src="_/theme/ss-face.js?v=e17f2b143b"></script>
-    <script src="_/theme/ss-motion.js?v=d7601734b9"></script>
+    <script src="_/theme/ss-figure.js?v=2e4625c176"></script>
+    <script src="_/theme/ss-train.js?v=bc7e9c21a0"></script>
+    <script src="_/theme/ss-motion.js?v=db33ad1455"></script>
     <script src="_/theme/ss-poster.js?v=96a2162e3e"></script>
 package_name: Subsudo
 runtime_options:

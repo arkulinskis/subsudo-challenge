@@ -81,13 +81,13 @@
     if (!lanes.length) return '';
     var H = lanes.length * (laneH + 34) + 20, out = '';
     lanes.forEach(function (l, i) {
-      var y0 = 26 + i * (laneH + 34), base = y0 + laneH * 0.72, phone = l[1].device === 'phone';
+      var y0 = 26 + i * (laneH + 34), base = y0 + laneH * 0.72, phone = l[1].device === 'phone', lh = (l[1].stats || {}).first === 'L';
       out += '<text x="0" y="' + (y0 - 8) + '" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="17" fill="currentColor" opacity=".75">' +
         esc(SS.boutName(l[1]).toUpperCase()) + ' · ' + esc((SS.DEVICE_NAMES[l[1].device] || '').toUpperCase()) + '</text>';
       out += '<line x1="0" x2="' + W + '" y1="' + base + '" y2="' + base + '" stroke="currentColor" stroke-opacity=".25" stroke-width="1.5"/>';
       if (phone) out += '<line x1="' + W / 2 + '" x2="' + W / 2 + '" y1="' + y0 + '" y2="' + (y0 + laneH) + '" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="4 4"/>' +
-        '<text x="' + (W / 2 - 6) + '" y="' + (y0 + 12) + '" text-anchor="end" font-size="13" fill="currentColor" opacity=".55">RIGHT</text>' +
-        '<text x="' + (W / 2 + 6) + '" y="' + (y0 + 12) + '" font-size="13" fill="currentColor" opacity=".55">LEFT</text>';
+        '<text x="' + (W / 2 - 6) + '" y="' + (y0 + 12) + '" text-anchor="end" font-size="13" fill="currentColor" opacity=".75">' + (lh ? 'LEFT' : 'RIGHT') + '</text>' +
+        '<text x="' + (W / 2 + 6) + '" y="' + (y0 + 12) + '" font-size="13" fill="currentColor" opacity=".75">' + (lh ? 'RIGHT' : 'LEFT') + '</text>';
       l[1].events.forEach(function (e) {
         var x = Math.min(W - 2, Math.max(2, e[0] / (secs * 1000) * W));
         if (e[2] === 'b') out += '<rect x="' + (x - 2) + '" y="' + (base + 4) + '" width="4" height="12" rx="1" fill="' + SS.TYPE_COLORS.b + '"/>';
@@ -173,8 +173,9 @@
     if (!what || !SS.prefs.music) { ArkMusic.stop(what ? 0.6 : 1.2); return; }
     ArkMusic.play(SS.MUSIC[what], { volume: what === 'round' ? 0.38 : 0.5, fade: 1.2, shuffle: true });
   };
-  function ac() {
-    if (!SS.prefs.sound) return null;
+  SS.audioCtx = function (always) { return ac(always); };   // always: the caller's voice also with the bell switched off
+  function ac(always) {
+    if (!SS.prefs.sound && !always) return null;
     if (!actx) {
       var A = window.AudioContext || window.webkitAudioContext;
       if (!A) return null;

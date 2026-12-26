@@ -3,13 +3,17 @@
   SS.PhoneDetector   devicemotion samples -> events. The phone is held in the fist. Forward thrust = punch,
                      up or down = block, up and forward together = uppercut, a fast wrist turn
                      (gyroscope) = hook. One hand at a time: right hand first, a bell, then left.
+                     Left-handed: left first, then right, and the round says so (first: 'L') so the ref checks it the same way.
   SS.CameraDetector  MediaPipe hand landmarks (two hands, laptop camera) -> events. A fist that grows fast
                      in the picture is coming at the camera = punch; fast up-and-forward = uppercut; fast
                      sideways = hook; fast up/down without coming closer = block.
-  SS.recorder(host, {secs, devices, allowSecs, title, keepLabel, onKeep}) draws the whole flow (pick gear, briefing,
+                     It also counts how often the resting fist sinks while the other one punches (guard).
+  SS.recorder(host, {secs, devices, allowSecs, title, keepLabel, onKeep, script, auto, autoKeep}) draws the whole flow (pick gear, briefing,
                      countdown, live round, summary) and returns {promise, destroy}. Keeping the round calls
                      onKeep({device, secs, events, score, stats}) (a Promise; if it fails the summary stays
                      for another try), or without onKeep resolves the promise with the round.
+                     script = a called round or a combination (ss-train.js plays the calls; a phone stays in one fist all
+                     round); auto = start at once; autoKeep = hand the round in without the summary.
   Speeds are estimates (m/s). Tests: SS.timeScale speeds the clock up, SS.forceMotion lets a desktop use
   phone mode, SS.injectMotion(sample) feeds the live phone detector. */
 (function () {
@@ -101,7 +105,22 @@
     this.hist = { L: [], R: [] };
     this.until = { L: 0, R: 0 };
     this.seen = { L: 0, R: 0 };
+    this.calib = null;                       // {L: [y...], R: [y...]} while the fighter holds the guard before the bell
+    this.base = null;                        // where each fist was held, and how big a hand is
+    this.guard = { L: [0, 0], R: [0, 0] };   // [other hand punched, this fist was low]
   }
+  CameraDetector.LOW = 0.8;        // hand lengths under the starting guard that count as low
+  CameraDetector.prototype.settle = function () {
+    var c = this.calib, mid = function (v) { v = v.slice().sort(function (a, b) { return a - b; }); return v[Math.floor(v.length / 2)]; };
+    this.calib = null;
+    if (c && c.L.length > 5 && c.R.length > 5) this.base = { L: mid(c.L), R: mid(c.R) };
+  };
+  CameraDetector.prototype.restingFist = function (t, puncher) {
+    var o = puncher === 'L' ? 'R' : 'L', H = this.hist[o], last = H[H.length - 1];
+    if (!this.base || !last || t - last.t > 160) return;
+    this.guard[o][0]++;
+    if (last.y - this.base[o] > CameraDetector.LOW * last.s) this.guard[o][1]++;
+  };
   CameraDetector.HAND_M = 0.085;   // wrist to middle knuckle, metres
   /* hands: [{hand: 'L'|'R', lm: [{x, y}, ... 21]}], aspect = width / height of the picture */
   CameraDetector.prototype.feed = function (t, hands, aspect) {
@@ -118,6 +137,7 @@
       ids.forEach(function (i) { cx += X(lm[i]); cy += lm[i].y; });
       var cur = { t: t, x: cx / 5, y: cy / 5, s: s }, H = self.hist[k];
       H.push(cur);
+      if (self.calib) self.calib[k].push(cur.y);
       while (H.length && t - H[0].t > 400) H.shift();
       if (t < self.until[k]) return;
       var old = null;
@@ -135,6 +155,7 @@
       var Z = CameraDetector.HAND_M / (0.83 * cur.s);
       var speed = Math.hypot(mov * CameraDetector.HAND_M, Math.max(0, growth) * Z) * 1.3;
       self.until[k] = t + 320;
+      if (type !== 'b') self.restingFist(t, k);
       self.onEvent({ hand: k, type: type, speed: +clamp(speed, 0.8, 13).toFixed(2) });
     });
   };
@@ -146,20 +167,32 @@
   function coarse() { return !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); }
   function hasMotion() { return 'DeviceMotionEvent' in window && (coarse() || SS.forceMotion); }
   function hasCamera() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+  /* frames per second since the bell of the running round (tests: the live round must stay smooth) */
+  var fightFrames = 0, fightAt = 0;
+  SS.roundFps = function () { return fightAt ? fightFrames / ((performance.now() - fightAt) / 1000) : 0; };
   function fmt(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
 
   var GEAR = {
-    phone: { icon: 'phone', title: 'Phone in fist', text: 'Hold your phone tight in your fist. Right hand first, the bell rings, then left. Counts punches, speed, uppercuts, hooks and blocks.' },
-    camera: { icon: 'camera', title: 'Laptop camera', text: 'Stand about 1.5 m back with both fists in view. The camera tracks both hands at once.' },
-    pads: { icon: 'target', title: 'Tap the pads', text: 'Practice on the screen: tap or use the keys F J D K U and Space. Training only.' }
+    phone: { icon: 'phone', title: 'Phone in your fist', text: 'Measures one hand at a time.' },
+    camera: { icon: 'camera', title: 'Camera', text: 'Sees both hands. Stand 1.5 m back.' },
+    pads: { icon: 'target', title: 'Tap the pads', text: 'Practice with taps or keys. Not for bouts.' },
+    listen: { icon: 'megaphone', title: 'Just listen', text: 'The calls only. Nothing is counted.' }
   };
 
   SS.recorder = function (host, opts) {
     opts = opts || {};
     var devices = opts.devices || ['phone', 'camera'];
-    var secs = opts.secs || UI.store.get('secs', 60);
+    var script = opts.script || null, lead = script ? script.lead : SS.lead();
+    var secs = opts.secs || (script && script.secs) || UI.store.get('secs', 60);
     var device = UI.store.get('device', coarse() ? 'phone' : 'camera');
-    if (devices.indexOf(device) < 0) device = devices[0];
+    if (devices.indexOf(device) < 0) device = devices.indexOf(coarse() ? 'phone' : 'camera') >= 0 ? (coarse() ? 'phone' : 'camera') : devices[0];
+    var fist = script ? (opts.fist || askedFist()) : null;   // the one hand that holds the phone in a called round
+    var warmTold = false;
+    function askedFist() {   // the hand the script asks more of
+      var n = { lead: 0, rear: 0, any: 0 };
+      (script.items || []).forEach(function (it) { it.moves.split('').forEach(function (k) { n[SS.MOVES[k][0]]++; }); });
+      var useLead = n.lead >= n.rear; return useLead ? lead : (lead === 'L' ? 'R' : 'L');
+    }
     var resolve, cleanups = [], timers = [];
     var promise = new Promise(function (r) { resolve = r; });
 
@@ -169,37 +202,54 @@
       live = null;
     }
 
-    function pick(msg) {
+    var word = { L: 'left', R: 'right' };
+    function pick(msg, note) {
       stopAll();
-      var avail = { phone: hasMotion(), camera: hasCamera(), pads: true };
+      var avail = { phone: hasMotion(), camera: hasCamera(), pads: true, listen: true }, left = lead === 'R';
       host.innerHTML = '<div class="rc">' + (opts.title ? '<div class="ss-h"><h2>' + esc(opts.title) + '</h2><span class="tape"></span></div>' : '') +
-        (msg ? '<div class="ui-error" style="margin-bottom:14px">' + esc(msg) + '</div>' : '') +
+        (msg ? '<div class="ui-error" role="alert" style="margin-bottom:14px">' + esc(msg) + '</div>' : '') + (note ? '<p class="sg-note" role="status">' + esc(note) + '</p>' : '') +
         '<div class="rc-gear" role="radiogroup" aria-label="How you\'ll throw punches">' + devices.map(function (d) {
           var g = GEAR[d];
           return '<button type="button" role="radio" aria-checked="' + (d === device) + '" data-dev="' + d + '" class="' + (d === device ? 'on' : '') + '">' +
             '<span class="rc-ic">' + UI.icon(g.icon) + '</span><b>' + g.title + '</b><span>' + g.text + '</span>' +
             (avail[d] ? '' : '<em>' + (d === 'phone' ? 'Open Subsudo on your phone for this' : 'No camera found here') + '</em>') + '</button>';
         }).join('') + '</div>' +
-        '<div class="rc-opts">' + (opts.allowSecs ? '<div><div class="ss-sub" style="margin-bottom:6px">Round length</div><div class="ui-seg" data-secs>' +
-          [30, 60, 90].map(function (s) { return '<button type="button" data-s="' + s + '" class="' + (s === secs ? 'on' : '') + '">' + s + ' sec</button>'; }).join('') + '</div></div>'
-          : '<span class="ui-badge">' + UI.icon('timer') + secs + '-second round</span>') +
+        (script && device === 'phone' ? '<div class="rc-opts"><div class="ui-seg" role="group" aria-label="Which fist holds the phone">' + ['L', 'R'].map(function (h) {
+          return '<button type="button" data-fist="' + h + '" class="' + (fist === h ? 'on' : '') + '">Phone in the ' + word[h] + ' fist</button>'; }).join('') + '</div><span class="sg-small">Only that hand\'s punches are asked for.</span></div>' : '') +
+        (opts.allowSecs ? '<div class="rc-opts"><div class="ui-seg" data-secs role="group" aria-label="Round length">' +
+          [30, 60, 90].map(function (s) { return '<button type="button" data-s="' + s + '" class="' + (s === secs ? 'on' : '') + '">' + s + ' sec</button>'; }).join('') + '</div></div>' : '') +
+        '<div class="rc-start"><button class="ui-btn primary lg" data-start>' + UI.icon('glove') + esc(opts.startLabel || (script ? 'Start' : 'Glove up')) + (opts.allowSecs ? '' : ' (' + (secs % 60 || secs < 60 ? secs + ' s' : secs / 60 + ' min') + ')') + '</button>' +
+        (opts.cancel ? '<button class="ui-btn ghost" data-cancel>Not now</button>' : '') + '</div>' +
+        (device === 'pads' || device === 'listen' ? '' : '<p class="sg-small rc-safe">An arm\'s length clear all round, elbows soft, never at people, walls or screens. Stop if anything hurts.</p>') +
+        '<details class="rc-more"' + (openHow ? ' open' : '') + '><summary>How this works, left-handed, sounds</summary>' + brief() +
+        '<div class="rc-opts">' + (script ? '' : '<label class="ui-check"><input type="checkbox" data-left' + (left ? ' checked' : '') + '> I\'m left-handed (right foot and right hand in front)</label>') +
         '<label class="ui-check"><input type="checkbox" data-pref="sound"' + (SS.prefs.sound ? ' checked' : '') + '> Bell and punch sounds</label>' +
         '<label class="ui-check"><input type="checkbox" data-pref="voice"' + (SS.prefs.voice ? ' checked' : '') + '> Corner voice</label>' +
-        '<label class="ui-check"><input type="checkbox" data-pref="music"' + (SS.prefs.music ? ' checked' : '') + '> Music</label></div>' +
-        brief() + '<div class="rc-start"><button class="ui-btn primary lg" data-start>' + UI.icon('glove') + 'Glove up</button>' +
-        (opts.cancel ? '<button class="ui-btn ghost" data-cancel>Not now</button>' : '') + '</div></div>';
+        '<label class="ui-check"><input type="checkbox" data-pref="music"' + (SS.prefs.music ? ' checked' : '') + '> Music</label></div></details></div>';
       SS.music('walkout');
     }
+    var openHow = false;
     function brief() {
+      var a = lead === 'R' ? 'left' : 'right', b = a === 'left' ? 'right' : 'left';
       var steps = {
-        phone: ['Put your phone in your <b>right</b> fist, screen facing in. Grip it hard (a wrist strap helps).', 'Tap "Glove up", 3-2-1, the bell rings: punch for ' + (secs / 2) + ' seconds.',
-          'Forward = punch. Up and forward = uppercut. A fast turn = hook. Straight up or down = block.', 'Two bells: switch the phone to your <b>left</b> fist. 5 seconds to switch, then go again.', 'Keep elbows soft: never snap them straight.'],
-        camera: ['Put the laptop at chest height and step back until both fists are in the picture.', 'Allow the camera. The hand tracker loads (a few seconds, the first time).',
-          'Punch towards the screen. Up and forward = uppercut, swing across = hook, fists up/down = block.', 'Keep elbows soft: never snap them straight. Stay about 1.5 m from the screen.', 'Video stays on your device: only the punch counts are sent.'],
-        pads: ['Tap the pads, or use the keys: F jab, J cross, D left hook, K right hook, U uppercut, Space block.', 'It\'s practice: pad rounds can\'t be used in bouts.']
+        phone: (script ? ['Hold the phone hard in your <b>' + word[fist] + '</b> fist, screen facing in, the whole round. A wrist strap helps.', 'Answer every call with both hands. Only the hand with the phone is measured.']
+          : ['Hold the phone hard in your <b>' + a + '</b> fist, screen facing in. A wrist strap helps.', '3, 2, 1, bell: punch for ' + (secs / 2) + ' seconds.', 'Two bells: 5 seconds to move the phone to your <b>' + b + '</b> fist, then go again.'])
+          .concat(['Forward is a punch, up and forward an uppercut, a fast turn a hook, straight up or down a block.']),
+        camera: ['Laptop at chest height, light in front of you. Step back until both fists are in the picture.', 'Hold your guard until the bell. That is also where the camera checks how high your hands stay.',
+          'Punch towards the screen. Up and forward is an uppercut, across is a hook, straight up or down is a block.', 'The video stays on your device. Only the punch log is sent.'],
+        pads: ['Tap the pads, or use the keys: F jab, J cross, D lead hook, K rear hook, U uppercut, Space block.'],
+        listen: ['Put your phone or laptop where you can hear it. Answer every call. Nothing is measured, scored or sent.']
       }[device];
-      return '<div class="rc-brief"><h3>' + esc(GEAR[device].title) + '</h3><ol>' + steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' +
-        (device === 'pads' ? '' : '<p class="warn">Clear space around you, nothing breakable in reach. Don\'t punch people, walls or screens. You train at your own risk.</p>') + '</div>';
+      return '<ol class="rc-how">' + steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol><p class="sg-small"><a href="#fair">How rounds are counted and scored</a></p>';
+    }
+    host.addEventListener('toggle', function (e) { if (e.target.matches && e.target.matches('.rc-more')) openHow = e.target.open; }, true);
+
+    /* before the first counted round in three hours: a 90-second warm-up, offered, never forced */
+    function warmGate() {
+      host.innerHTML = '<div class="rc sg-gate"><h2>Warm up first?</h2><p>90 seconds, six easy movements. Cold shoulders and a full-speed punch don\'t get along.</p>' +
+        '<div class="ui-row"><button type="button" class="ui-btn primary lg" data-warm>Warm up, 90 seconds</button><button type="button" class="ui-btn ghost lg" data-warmskip>I\'m warm, start the round</button></div>' +
+        '<p class="sg-small">' + SS.warmStop + '</p></div>';
+      host.querySelector('[data-warm]').focus({ preventScroll: true });
     }
 
     host.addEventListener('click', function (e) {
@@ -207,9 +257,20 @@
       if (d && !live) { device = d.getAttribute('data-dev'); UI.store.set('device', device); pick(); return; }
       var s = e.target.closest('[data-s]');
       if (s && !live) { secs = +s.getAttribute('data-s'); UI.store.set('secs', secs); pick(); return; }
+      var f = e.target.closest('[data-fist]');
+      if (f && !live) { fist = f.getAttribute('data-fist'); pick(); return; }
+      if (e.target.closest('[data-warm]')) {
+        SS.unlockAudio(); SS.music(null);
+        var w = SS.warmup(host, { stance: lead === 'R' ? 'southpaw' : 'orthodox', onDone: function (whole) { cleanups = []; pick(null, whole ? 'Warm. Glove up when you are ready.' : null); } });
+        cleanups.push(w.destroy); return;
+      }
+      if (e.target.closest('[data-warmskip]')) { SS.setWarm(); pick(); start(); return; }
       if (e.target.closest('[data-start]')) { start(); return; }
       if (e.target.closest('[data-cancel]')) { stopAll(); if (opts.cancel) opts.cancel(); return; }
-      if (e.target.closest('[data-stop]')) { pick(); return; }
+      if (e.target.closest('[data-stop]')) {
+        if (opts.onStop && opts.onStop() === true) { stopAll(); return; }
+        opts.auto = false; pick(null, 'Stopped. Nothing was counted and nothing changed: not your record, not your rating.'); return;
+      }
       if (e.target.closest('[data-redo]')) { pick(); return; }
       var keep = e.target.closest('[data-keep]');
       if (keep && host._round && !keep.disabled) {
@@ -222,30 +283,36 @@
       var p = e.target.getAttribute && e.target.getAttribute('data-pref');
       if (p) SS.setPref(p, e.target.checked);
       if (p === 'music' && e.target.checked) SS.music('walkout');
+      if (e.target.matches && e.target.matches('[data-left]')) { lead = SS.lead(SS.setStance(e.target.checked ? 'southpaw' : 'orthodox')); pick(); }
     });
 
     /* ---------------------------------------------------------------- running a round */
     function start() {
       SS.unlockAudio();
+      if (script) SS.loadCalls();
+      if ((device === 'phone' || device === 'camera') && !opts.noWarm && !warmTold && !SS.isWarm()) { warmTold = true; return warmGate(); }
       var btn = host.querySelector('[data-start]');
       if (device === 'phone') {
         if (!hasMotion()) return pick('This device has no motion sensor. Open Subsudo on your phone, or pick the camera.');
-        var ask = (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') ? DeviceMotionEvent.requestPermission() : Promise.resolve('granted');
+        var ask = (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function' && !SS._motionOk) ? DeviceMotionEvent.requestPermission() : Promise.resolve('granted');
         UI.busy(btn, Promise.resolve(ask)).then(function (res) {
           if (res !== 'granted') return pick('Motion access was refused. Allow "Motion & Orientation" for this site, then try again.');
+          SS._motionOk = true;   // iPhones ask once per visit; the next round of a workout must not wait for a tap
           runPhone();
         }, function () { pick('Motion access was refused. Allow "Motion & Orientation" for this site, then try again.'); });
       } else if (device === 'camera') {
         if (!hasCamera()) return pick('No camera found. Try the phone instead.');
         UI.busy(btn, navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }))
           .then(runCamera, function () { pick('The camera didn\'t start. Allow camera access for this site (or close other apps using it).'); });
-      } else runPads();
+      } else if (device === 'listen') runListen();
+      else runPads();
     }
+    function runListen() { liveView(); wakeLock(); run([{ kind: 'count', dur: 3, label: 'Get ready' }, { kind: 'fight', dur: secs, label: 'Listen and answer' }], {}); }
 
     function liveView(extra) {
-      host.innerHTML = '<div class="rc"><div class="rc-live" data-live><div class="rc-top"><span class="rc-phase" data-phase>Get ready</span><span class="rc-time" data-time>' + fmt(secs) + '</span></div>' +
-        '<div class="rc-big"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="7"/>' +
-        '<circle data-arc cx="50" cy="50" r="45" fill="none" stroke="#c4362b" stroke-width="7" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="0"/></svg>' +
+      host.innerHTML = '<div class="rc"><div class="rc-live' + (script && script.items.length ? ' scripted' : '') + (device === 'listen' ? ' listen' : '') + '" data-live><div class="rc-top"><span class="rc-phase" data-phase>Get ready</span><span class="rc-time" data-time>' + fmt(secs) + '</span></div>' +
+        (script && script.items.length ? '<div class="rc-call" data-call aria-hidden="true"></div>' : '') + '<div class="rc-big"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="7"/>' +
+        '<circle data-arc cx="50" cy="50" r="45" fill="none" stroke="#FF3B30" stroke-width="7" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="0"/></svg>' +
         '<div class="n"><b data-count>0</b><span>punches</span></div></div><div class="rc-last" data-last>&nbsp;</div>' +
         '<div class="rc-hands"><div><b data-n="L">0</b><span>Left</span></div><div><b data-n="B">0</b><span>Blocks</span></div><div><b data-n="R">0</b><span>Right</span></div></div>' +
         (extra || '') + '<p class="rc-msg" data-msg></p><button class="ui-btn ghost sm" data-stop>' + UI.icon('x') + 'Stop</button></div></div>';
@@ -254,6 +321,11 @@
 
     /* steps: [{kind: 'count'|'fight'|'break', dur, hand, label}] run on a clock that tests can speed up */
     function run(steps, hooks) {
+      var player = script && script.items.length ? SS.scriptPlayer(script, showCall) : null;
+      function showCall(it, what) {
+        var c = q('[data-call]'); if (!c) return;
+        if (what === 'call') { c.innerHTML = it.moves.split('').map(function (k) { return '<span>' + SS.MOVES[k][2] + '</span>'; }).join(''); c.className = 'rc-call' + (it.moves.length > 3 ? ' many' : ''); } else c.classList.add('go');
+      }
       var events = [], el = host.querySelector('[data-live]'), stepI = -1, stepStart = 0, offset = 0, lastBeep = -1, noSignal = false;
       var counts = { L: 0, R: 0, B: 0 };
       var cur = null;
@@ -277,6 +349,7 @@
           SS.music('round');
           q('[data-phase]').textContent = cur.label;
           if (hooks.onFight) hooks.onFight(cur);
+          fightFrames = 0; fightAt = performance.now();
         } else if (cur.kind === 'break') {
           SS.bell(2); SS.buzz([120, 80, 120]);
           SS.say(cur.say || cur.label);
@@ -298,7 +371,8 @@
           q('[data-time]').textContent = fmt(total - done);
           q('[data-arc]').setAttribute('stroke-dashoffset', String(282.7 * clamp(done / total, 0, 1)));
           if (hooks.check) { var m = hooks.check(el2); if (m && !noSignal) { noSignal = true; q('[data-msg]').textContent = m; } }
-          if (left <= 10 && !cur.said10 && cur.dur >= 20 && stepI === steps.length - 1) { cur.said10 = true; SS.say('Ten seconds'); }
+          if (player) player.tick(offset + el2 * 1000);
+          if (left <= 10 && !player && !cur.said10 && cur.dur >= 20 && stepI === steps.length - 1) { cur.said10 = true; SS.say('Ten seconds'); }
         }
         if (left <= 0) next();
       }
@@ -324,26 +398,33 @@
         SS.say('Time!');
         var t = timers.slice(); t.forEach(function (x) { clearInterval(x); }); timers = [];
         if (hooks.stop) hooks.stop();
-        summary(events);
+        summary(events, hooks.extra ? hooks.extra() : null);
       }
-      timers.push(setInterval(tick, 40));
+      timers.push(setInterval(tick, player ? 20 : 40));
       next();
       return hit;
     }
 
-    function summary(events) {
+    function summary(events, extra) {
       stopAll();
       var sc = SS.score(events, secs), s = sc.stats;
       host._round = { device: device, secs: secs, events: events, score: sc.score, stats: s };
+      if (script) host._round.ticket = script.ticket;
+      if (extra) for (var k in extra) host._round[k] = extra[k];
+      if (opts.autoKeep && opts.onKeep) {   // a called round: straight to the ref; the summary only if that fails
+        host.innerHTML = '<div class="rc"><p class="sg-wait" role="status">' + (device === 'listen' ? 'Round done.' : 'The ref is counting\u2026') + '</p></div>';
+        Promise.resolve().then(function () { return opts.onKeep(host._round); }).then(function (ok) { if (ok === false && host.querySelector('.sg-wait')) panel(); }, function () { panel(); });
+        return;
+      }
+      panel();
+      function panel() {
       host.innerHTML = '<div class="rc"><div class="ui-card rc-sum"><div class="ss-sub">Your round</div><div class="big">' + sc.score + '</div>' +
-        '<div class="rc-grid"><div><b>' + s.punches + '</b><span>Punches</span></div><div><b>' + s.blocks + '</b><span>Blocks</span></div>' +
-        '<div><b>' + s.top_speed.toFixed(1) + '</b><span>Top m/s</span></div><div><b>' + s.combos + '</b><span>Combos</span></div>' +
-        '<div><b>' + s.hands.L.punches + '</b><span>Left</span></div><div><b>' + s.hands.R.punches + '</b><span>Right</span></div>' +
-        '<div><b>' + s.uppercuts + '</b><span>Uppercuts</span></div><div><b>' + s.hooks + '</b><span>Hooks</span></div></div>' +
+        '<p class="rc-line">' + s.punches + ' punches (' + s.hands.L.punches + ' left, ' + s.hands.R.punches + ' right), ' + s.blocks + ' blocks, ' + s.combos + ' combinations, top ' + s.top_speed.toFixed(1) + ' m/s</p>' +
         (s.punches === 0 ? '<div class="ui-error" style="margin-bottom:14px">No punches counted. Grip the phone tighter and punch harder, or try the camera.</div>' : '') +
         '<div class="ui-row" style="justify-content:center"><button class="ui-btn primary lg" data-keep>' + UI.icon('check') + esc(opts.keepLabel || 'Use this round') + '</button>' +
         '<button class="ui-btn lg" data-redo>' + UI.icon('refresh') + 'Redo</button></div>' +
-        '<p class="small muted" style="margin:12px 0 0">Speeds are estimates from your ' + esc(device === 'pads' ? 'taps' : device) + '. The server scores the punch log again; that\'s the score that counts.</p></div></div>';
+        '<p class="sg-small">Speeds are estimates. The ref on our server counts the punch log again, and that score is the one that stands.</p></div></div>';
+      }
     }
 
     function wakeLock() {
@@ -367,10 +448,13 @@
       cleanups.push(function () { window.removeEventListener('devicemotion', listener); });
       live = { onMotion: onMotion };
       var half = secs / 2;
-      hit = run([{ kind: 'count', dur: 3, label: 'Right fist. Get ready', say: 'Right hand' },
-        { kind: 'fight', dur: half, hand: 'R', label: 'Right hand' },
-        { kind: 'break', dur: 5, label: 'Switch to your left fist', say: 'Switch! Left hand' },
-        { kind: 'fight', dur: half, hand: 'L', label: 'Left hand' }], {
+      var h1 = script ? fist : (lead === 'R' ? 'L' : 'R'), h2 = h1 === 'R' ? 'L' : 'R', cap = { L: 'Left', R: 'Right' };
+      hit = run(script ? [{ kind: 'count', dur: 3, label: 'Phone in the ' + word[h1] + ' fist. Get ready' }, { kind: 'fight', dur: secs, hand: h1, label: script.title || 'Answer the calls' }]
+        : [{ kind: 'count', dur: 3, label: cap[h1] + ' fist. Get ready', say: cap[h1] + ' hand' },
+        { kind: 'fight', dur: half, hand: h1, label: cap[h1] + ' hand' },
+        { kind: 'break', dur: 5, label: 'Switch to your ' + word[h2] + ' fist', say: 'Switch! ' + cap[h2] + ' hand' },
+        { kind: 'fight', dur: half, hand: h2, label: cap[h2] + ' hand' }], {
+        extra: function () { return script ? { hand: h1 } : (h1 === 'L' ? { first: 'L' } : null); },
         onFight: function (step) { det.hand = step.hand; det.until = 0; det.win = null; },
         check: function (el2) { return el2 > 2 && det.samples === 0 ? 'No movement data from this device. Use your phone, or switch to the camera.' : null; }
       });
@@ -399,6 +483,7 @@
       function loop() {
         if (stopped) return;
         raf = requestAnimationFrame(loop);
+        fightFrames++;
         if (!model || video.readyState < 2) return;
         var t = performance.now();
         if (t - lastT < 30) return;
@@ -421,7 +506,10 @@
       }
       function begin() {
         el.querySelector('[data-camtag]').textContent = 'Tracking';
-        hit = run([{ kind: 'count', dur: 3, label: 'Both fists. Get ready', say: 'Fight!' }, { kind: 'fight', dur: secs, label: 'Both hands' }], {
+        det.calib = { L: [], R: [] };
+        hit = run([{ kind: 'count', dur: 3, label: 'Hold your guard', say: script ? '' : 'Hands up' }, { kind: 'fight', dur: secs, label: script ? script.title : 'Both hands' }], {
+          onFight: function () { det.settle(); },
+          extra: function () { return { guard: det.guard }; },
           check: function (el2) {
             var t = performance.now();
             return el2 > 3 && t - det.seen.L > 2500 && t - det.seen.R > 2500 ? 'We can\'t see your fists. Step back and turn on a light.' : null;
@@ -443,11 +531,12 @@
     }
 
     function runPads() {
-      var keys = [['F', 'L', 's', 'Jab'], ['J', 'R', 's', 'Cross'], ['U', 'R', 'u', 'Uppercut'], ['D', 'L', 'h', 'L hook'], ['K', 'R', 'h', 'R hook'], [' ', 'L', 'b', 'Block']];
+      var ld = lead, rr = ld === 'L' ? 'R' : 'L';   // F is always the jab, whichever hand leads
+      var keys = [['F', ld, 's', 'Jab'], ['J', rr, 's', 'Cross'], ['U', rr, 'u', 'Uppercut'], ['D', ld, 'h', 'Lead hook'], ['K', rr, 'h', 'Rear hook'], [' ', ld, 'b', 'Block']];
       var el = liveView('<div class="rc-pads">' + keys.map(function (k, i) {
         return '<button type="button" data-pad="' + i + '" class="' + (k[2] === 'b' ? 'blk' : '') + '">' + k[3] + '<small>' + (k[0] === ' ' ? 'Space' : k[0]) + '</small></button>';
       }).join('') + '</div>');
-      var hit = run([{ kind: 'count', dur: 3, label: 'Hit the pads', say: 'Fight!' }, { kind: 'fight', dur: secs, label: 'Pad work' }], {});
+      var hit = run([{ kind: 'count', dur: 3, label: 'Hit the pads', say: script ? '' : 'Fight!' }, { kind: 'fight', dur: secs, label: script ? script.title : 'Pad work' }], {});
       function pad(i) {
         var k = keys[i];
         var b = el.querySelector('[data-pad="' + i + '"]'); if (b) { b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); }
@@ -465,7 +554,7 @@
     }
     SS.tapPad = function (i) { if (live && live.pad) live.pad(i); };
 
-    pick();
+    if (opts.auto) { pick(); start(); } else pick();
     return { promise: promise, destroy: function () { stopAll(); SS.music(null); } };
   };
 })();
